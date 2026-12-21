@@ -1,0 +1,47 @@
+# macOS
+.DS_Store
+._*
+
+# Python environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.cache/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Builds and test reports
+build/
+dist/
+*.egg-info/
+node_modules/
+.coverage
+.coverage.*
+htmlcov/
+
+# Local data and experiment outputs
+data/
+datasets/
+recordings/
+results/
+outputs/
+runs/
+artifacts/
+*.log
+
+# Audio and numerical data
+*.wav
+*.flac
+*.aif
+*.aiff
+*.mp3
+*.m4a
+*.ogg
+*.pcm
+*.npy
+*.npz
+*.h5
+*.hdf5

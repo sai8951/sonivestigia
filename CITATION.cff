@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use Sonivestigia in research, please cite the software and record the version or commit used."
+title: Sonivestigia
+type: software
+authors:
+  - family-names: Iwano
+    given-names: Sayaka
+version: "0.1.0.dev0"
+repository-code: "https://github.com/sai8951/sonivestigia"
+license: MIT

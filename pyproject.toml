@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sonivestigia"
+version = "0.1.0.dev0"
+description = "Streaming acoustic feature tracking with NumPy"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.23"]
+license = "MIT"
+authors = [{name = "Sayaka Iwano"}]
+
+[project.urls]
+Repository = "https://github.com/sai8951/sonivestigia"
+Issues = "https://github.com/sai8951/sonivestigia/issues"
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

@@ -27,16 +27,10 @@ Rather than treating sound as a static collection of features, Sonivestigia aims
 
 ## Architecture
 
-Sonivestigia is planned as a modular toolkit maintained in a single repository.
-
-| Package | Purpose |
-| --- | --- |
-| `sonivestigia-core` | Shared signal processing and acoustic measurements |
-| `sonivestigia-mono` | Single-F0 estimation and tracking |
-| `sonivestigia-texture` | Non-F0-based acoustic feature tracking |
-| `sonivestigia-poly` | Multi-F0 estimation and tracking |
-
-Each module addresses a different aspect of acoustic analysis while sharing common signal processing components.
+One Python distribution, `sonivestigia`, contains two importable subpackages.
+`sonivestigia.core` provides the shared frame clock and resampler.
+`sonivestigia.mono` provides feature extraction and vocal event tracking.
+Texture and Poly are planned for later phases.
 
 ## Development Roadmap
 
@@ -46,16 +40,16 @@ Each module addresses a different aspect of acoustic analysis while sharing comm
 
 Extraction and refinement of the existing acoustic analysis engine developed for Vox Picta.
 
-- [ ] Streaming PCM analysis
-- [ ] Windowed-sinc resampling
-- [ ] FFT-based YIN pitch estimation
-- [ ] Pitch confidence and periodicity
-- [ ] RMS and spectral feature extraction
-- [ ] Harmonic content analysis
-- [ ] Formant estimation
-- [ ] Breathy and unpitched vocal analysis
-- [ ] Vocal event segmentation
-- [ ] Pitch contour and vibrato analysis
+- [x] Streaming PCM analysis
+- [x] Windowed-sinc resampling
+- [x] FFT-based YIN pitch estimation
+- [x] Pitch confidence from periodicity (YIN and optional breathy-voice support)
+- [x] RMS and spectral feature extraction
+- [x] Harmonic content analysis
+- [x] Formant estimation (F1/F2 envelope peaks in whisper mode)
+- [x] Breathy and unpitched vocal analysis
+- [x] Vocal event segmentation
+- [x] Pitch contour and vibrato analysis
 - [ ] Validation, benchmarking, and API documentation
 - [ ] Python package distribution
 
@@ -96,11 +90,22 @@ Tracking multiple simultaneous fundamental frequencies within a mixed acoustic s
 
 [Vox Picta](https://github.com/sai8951/vox-picta) is an experimental art and research project that translates vocal performance into Japanese-style paintings.
 
-Sonivestigia originates from the acoustic analysis engine developed for Vox Picta.
+Sonivestigia grew out of the acoustic analysis engine developed for Vox Picta.
+The engine was extracted into a general-purpose library so other projects can
+use its measurements independently of the painting process.
 
-The initial implementation focuses on monophonic vocal analysis, including pitch, dynamics, timbre, vibrato, and breathiness.
+**Integration status.** Vox Picta still uses its own analysis engine. It has
+not yet integrated Sonivestigia Mono. Once integrated, it will serve as a
+**Reference Application** for Mono, showing how pitch, dynamics, timbre,
+vibrato and breathiness can guide a visual composition.
 
-Vox Picta serves as an existing application and a practical starting point for the development of Sonivestigia.
+**Privacy and artwork.** Vox Picta processes your voice and creates your
+painting in your browser. It never sends your recording or generated artwork
+to a server, so the creator cannot collect them through the app. The only
+paintings hosted on the server are the creator’s own sample images.
+
+The creator claims no rights in the paintings you generate with Vox Picta.
+Experiment, make as many paintings as you like, and share them freely.
 
 **[Try Vox Picta](https://sai8951.github.io/vox-picta/)**
 
@@ -124,11 +129,69 @@ Sonus Pictus is intended to serve as an application of Sonivestigia Texture and 
 
 ## Project Status
 
-Sonivestigia is currently in the planning and extraction stage.
+Phase 1 is in development. See the [API reference](https://github.com/sai8951/sonivestigia/blob/main/docs/api.md),
+[release checklist](https://github.com/sai8951/sonivestigia/blob/main/docs/release.md) and [validation plan](https://github.com/sai8951/sonivestigia/blob/main/docs/phase1.md).
+Requires Python 3.10+ and NumPy 1.23+. NumPy is the only runtime dependency.
 
-The initial single-F0 analysis engine has been implemented within Vox Picta but has not yet been released as an independent package.
+Install locally with `python -m pip install -e ".[test]"` and run `python -m pytest`.
 
-The roadmap describes planned capabilities, not currently available features.
+```python
+import numpy as np
+from sonivestigia.mono import analyze
+
+t = np.arange(48000) / 48000
+f = analyze(0.2 * np.sin(2 * np.pi * 220 * t), sample_rate=48000)
+print(np.nanmedian(f.f0_hz))  # approximately 220 Hz
+```
+
+Run `python examples/mono.py` for a [complete streaming example](https://github.com/sai8951/sonivestigia/blob/main/examples/mono.py).
+
+```python
+from sonivestigia.mono import Analyzer, detect_events
+
+def analyze_stream(pcm_blocks, rate):
+    analyzer = Analyzer(rate=rate)
+    for block in pcm_blocks:
+        analyzer.push(block)  # finite, mono PCM at a fixed sample rate
+    features = analyzer.finish()
+    return features, detect_events(features)
+```
+
+For bounded-memory capture use `Analyzer(rate, on_frames=consume, retain_features=False)`.
+Process each block during capture and call `finish()` once to deliver remaining
+frames. It returns `None` in this mode. Treat callback arrays as read-only.
+Each column is one frame. Rows are F0 (Hz), RMS, centroid (Hz), confidence, flux,
+harmonic fraction, voice-band fraction, flatness and voiced flag (0 or 1).
+Whisper adds F1 and F2 estimates, then debug adds minimum and maximum amplitude.
+The frame clock advances by 256 samples at 22,050 Hz. Missing F0 is NaN.
+
+## Streaming vocal events
+
+```python
+from sonivestigia.mono import EventStream
+
+def record_events(pcm_blocks, rate, on_features=None, on_contour=None, on_event=None):
+    stream = EventStream(rate=rate, whisper=True, on_features=on_features,
+                         on_contour=on_contour, on_event=on_event)
+    for block in pcm_blocks:
+        stream.push(block)
+    stream.finish()
+```
+
+Provide any one or more callbacks. All use zero-based absolute frame indices.
+For the same frames, raw measurements arrive before contour parts, followed by
+the final event. Callbacks execute synchronously during `push()` or `finish()`.
+
+| Callback | Coverage |
+| --- | --- |
+| `on_features(first, features)` | Every frame, including silence. Local index `i` is frame `first + i`. |
+| `on_contour(part)` | One portion of an event, starting at `part.first`. |
+| `on_event(event)` | One finalized event covering `[event.first, event.stop)`. |
+
+**Array lifetime.** Callback arrays are read-only and safe to retain after the
+callback returns, including after `finish()`. No copy is needed for reading.
+Use `.copy()` to modify an array. Data retained by the caller is outside the
+library's bounded-memory guarantee. See the [callback contract](https://github.com/sai8951/sonivestigia/blob/main/docs/phase1.md#callback-contract).
 
 ## About the Creator
 
@@ -143,9 +206,15 @@ Sonivestigia is an independent project by
 Sonivestigia emerged from the intersection of
 signal processing, computational art, and music.
 
+## Citation
+
+For research use, cite Sayaka Iwano, *Sonivestigia* (software), the version
+used and the [source repository](https://github.com/sai8951/sonivestigia).
+For development builds include the exact commit. See [CITATION.cff](https://github.com/sai8951/sonivestigia/blob/main/CITATION.cff).
+
 ## License
 
-Released under the [MIT License](LICENSE).
+Released under the [MIT License](https://github.com/sai8951/sonivestigia/blob/main/LICENSE).
 
 ---
 
