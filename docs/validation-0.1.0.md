@@ -1,7 +1,7 @@
 # 0.1.0 candidate validation
 
 Measured on Apple Silicon, macOS, with the frozen library source from
-`1fba7a3`. Native Python 3.13.18 used NumPy 2.5.5. Node 24.24.0 hosted
+`7a21f8a`. Native Python 3.13.18 used NumPy 2.5.5. Node 24.24.0 hosted
 Pyodide 0.28.3, Python 3.13.2 and NumPy 2.2.5. Each cell is a single
 fresh-process run. See [commands and definitions](phase1.md#profiles).
 Keep raw logs, inputs and machine-specific outputs outside Git.

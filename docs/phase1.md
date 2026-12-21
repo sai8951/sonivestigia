@@ -12,7 +12,7 @@ Neither old numerical results nor old paintings are acceptance criteria.
 ## Application trial
 
 [Vox Picta 91372c2](https://github.com/sai8951/vox-picta/commit/91372c2)
-used the public EventStream API from Sonivestigia 1fba7a3 in cool, pure,
+used the public EventStream API from Sonivestigia 7a21f8a in cool, pure,
 pitch and whisper-off modes. The final application change at 222f02a
 updated the sample WebP only.
 

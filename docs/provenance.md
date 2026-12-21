@@ -2,7 +2,7 @@
 
 ## Review scope
 
-The review of Sonivestigia 0.1.0.dev0 at `9521847` covered source files,
+The review of Sonivestigia 0.1.0.dev0 at `12434ab` covered source files,
 tests, historical diffs, imports, build scripts and the contents of the
 source distribution and wheel. No additional third-party code notice was
 identified. History cannot establish the origin of unmarked snippets.
@@ -64,7 +64,7 @@ See [related research](research.md) for comparisons with browser systems.
 
 ## 0.1.0 candidate review
 
-The subsequent runtime changes through `1fba7a3` expose clock and stream
+The subsequent runtime changes through `7a21f8a` expose clock and stream
 status, split periodic evidence from onset detection and carry a bounded
 unpitched interval. The import changes reference only existing package
 modules. Review of the delta, tests and benchmark changes identified no

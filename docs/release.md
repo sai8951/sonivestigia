@@ -1,6 +1,6 @@
 # Phase 1 release review
 
-Core and Mono features are frozen at the API of `1fba7a3`. The local
+Core and Mono features are frozen at the API of `7a21f8a`. The local
 candidate uses the final `0.1.0` version string. Distribution remains
 open until the approved artifacts have been published and tested.
 
@@ -9,9 +9,9 @@ open until the approved artifacts have been published and tested.
 - [Build, review and publication procedure](publishing.md)
 - [Vox Picta migration plan](vox-picta-migration.md)
 
-## Development checkpoint at 1fba7a3
+## Development checkpoint at 7a21f8a
 
-- [x] [All six CI jobs passed](https://github.com/sai8951/sonivestigia/actions/runs/50751356775),
+- [x] All six CI jobs passed on the source tree now identified by `7a21f8a`,
   including Python 3.10 with NumPy 1.23.0.
 - [x] Rebuilt the 0.1.0.dev0 source distribution from the commit and built
   the wheel from that archive. Both contain LICENSE. No private recordings,
@@ -31,14 +31,14 @@ open until the approved artifacts have been published and tested.
 - [x] Configure [GitHub Actions](https://github.com/sai8951/sonivestigia/blob/main/.github/workflows/ci.yml)
   for Python 3.10 through 3.14 with compatible NumPy, plus a separate
   Python 3.10 job pinned to NumPy 1.23.0.
-- [x] All six jobs passed on [the initial implementation at 9521847](https://github.com/sai8951/sonivestigia/actions/runs/50739674251).
+- [x] All six jobs passed on the initial implementation tree at `12434ab`.
 - [ ] Confirm all six jobs on the release commit. The jobs install the
   wheel in a fresh environment and ignore the development pytest source path.
 
 ## License and third-party notices
 
 - [x] Check the MIT license and project copyright in [LICENSE](../LICENSE).
-- [x] Review the library code, tests and external dependencies at `9521847`.
+- [x] Review the library code, tests and external dependencies at `12434ab`.
   See [third-party notices and references](provenance.md) for findings and scope.
 - [x] Recheck changes since that review and resolve any undocumented external
   sources before tagging a release.
