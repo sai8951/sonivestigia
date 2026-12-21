@@ -56,15 +56,18 @@ open until the approved artifacts have been published and tested.
 
 ## PyPI release sequence
 
-- [ ] Confirm the distribution name `sonivestigia`, intended project access
-  and publishing credentials. Core and Mono ship together.
+- [ ] Confirm account access and two-factor authentication. Register the GitHub
+  pending publisher for `sai8951/sonivestigia`, `publish.yml`, environment
+  `pypi`. Configure the GitHub environment and allowed release tags.
 - [x] Select the first release version, update pyproject.toml and CITATION.cff,
   prepare release notes and review README installation instructions.
-- [ ] Run the release checks above on the final commit. Build the sdist and
-  wheel once, run `python -m twine check --strict dist/*` in a clean build
-  directory and verify the installed example outside the source tree.
-- [ ] After explicit approval, tag the verified commit, publish the checked
-  artifacts and test installation from PyPI in a fresh environment.
+- [ ] Confirm all six CI jobs on the final main commit. Manually run
+  `prepare` on main. Record the commit SHA, run ID, both file hashes and
+  approval checksum after checking the downloaded files.
+- [ ] After approval, tag that exact commit and manually dispatch `publish`
+  on the tag with the approved run ID and checksum. Follow the
+  [Trusted Publishing procedure](publishing.md).
+- [ ] Compare both published hashes and verify a fresh PyPI installation.
 
 ## Vox Picta integration
 

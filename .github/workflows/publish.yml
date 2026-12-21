@@ -1,0 +1,106 @@
+name: PyPI release
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: Prepare a candidate or publish an already reviewed candidate
+        type: choice
+        options: [prepare, publish]
+        default: prepare
+        required: true
+      prepare_run:
+        description: Publish only — successful prepare run ID
+        type: string
+      checksum:
+        description: Publish only — approved SHA-256 of the two-file manifest
+        type: string
+
+permissions: {}
+
+jobs:
+  prepare:
+    if: inputs.operation == 'prepare' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.13'
+      - name: Build once and inspect the sdist and wheel
+        run: |
+          python -m pip install build twine
+          python -m build
+          python scripts/check_release.py dist
+          python -m twine check --strict dist/*
+          sha256sum dist/*.whl dist/*.tar.gz > "$RUNNER_TEMP/manifest"
+      - name: Test the installed wheel and confirm unchanged files
+        run: |
+          python -m venv "$RUNNER_TEMP/verify"
+          source "$RUNNER_TEMP/verify/bin/activate"
+          python -m pip install pytest dist/*.whl
+          python -m pip check
+          python -I examples/mono.py
+          python -I -m pytest -q -c /dev/null tests
+          python -I benchmarks/accuracy.py sonivestigia
+          sha256sum --check "$RUNNER_TEMP/manifest"
+          {
+            echo "Commit $GITHUB_SHA — prepare run $GITHUB_RUN_ID"
+            echo '~~~'
+            cat "$RUNNER_TEMP/manifest"
+            echo "Approval checksum: $(sha256sum "$RUNNER_TEMP/manifest" | cut -d' ' -f1)"
+            echo '~~~'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: candidate-${{ github.sha }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14
+
+  publish:
+    if: >-
+      inputs.operation == 'publish' && github.ref_type == 'tag' &&
+      github.repository == 'sai8951/sonivestigia' && github.run_attempt == '1'
+    runs-on: ubuntu-latest
+    environment: pypi
+    concurrency:
+      group: pypi-sonivestigia
+      cancel-in-progress: false
+    permissions:
+      actions: read
+      contents: read
+      id-token: write
+    steps:
+      - name: Retrieve only the approved prepare artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.prepare_run }}
+          APPROVED: ${{ inputs.checksum }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$RUN_ID" =~ ^[1-9][0-9]*$ ]] || exit 1
+          [[ "$APPROVED" =~ ^[0-9a-f]{64}$ ]] || exit 1
+          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
+          version=${GITHUB_REF_NAME#v}
+          run=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" \
+            --jq '[.path,.event,.head_branch,.head_sha,.conclusion] | join(" ")')
+          [[ "$run" == ".github/workflows/publish.yml workflow_dispatch main $GITHUB_SHA success" ]] || exit 1
+          gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" \
+            --name "candidate-$GITHUB_SHA" --dir dist
+          wheel="dist/sonivestigia-$version-py3-none-any.whl"
+          sdist="dist/sonivestigia-$version.tar.gz"
+          [[ -f "$wheel" && -f "$sdist" && ! -L "$wheel" && ! -L "$sdist" ]] || exit 1
+          shopt -s dotglob nullglob
+          files=(dist/*)
+          [[ ${#files[@]} == 2 ]] || exit 1
+          actual=$(sha256sum "$wheel" "$sdist" | sha256sum | cut -d' ' -f1)
+          [[ "$actual" == "$APPROVED" ]] || exit 1
+      - name: Publish the verified files with PyPI Trusted Publishing
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # release/v1
+        with:
+          packages-dir: dist/
