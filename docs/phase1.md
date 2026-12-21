@@ -1,6 +1,11 @@
 # Phase 1 — Mono extraction
 
-Reference source is vox-picta at 7fe4962390f608b3960740cad96ce957fd4cbb57.
+## Development history
+
+The initial extraction used [Vox Picta commit `7fe4962390f608b3960740cad96ce957fd4cbb57`](https://github.com/sai8951/vox-picta/commit/7fe4962390f608b3960740cad96ce957fd4cbb57).
+This snapshot identifies the original implementation even after the application
+switches to Mono. It is only needed for historical comparisons.
+
 Keep that checkout read-only. Use its measurements to investigate regressions.
 Neither old numerical results nor old paintings are acceptance criteria.
 
@@ -56,6 +61,21 @@ justify a different throughput/latency tradeoff. Test finalization even when no
 full batch has been delivered. The accuracy profile checks 110/220/440 Hz and
 silence at two rates, with and without whisper, and compares repeated runs and
 different input partitions within each runtime.
+
+## Whisper continuation across commit boundaries
+
+A rolling window can lose earlier resonance motion when it drops its left
+context. Requiring a fresh onset in the next window clipped a vowel-to-whisper
+transition at frame 128 even though the preceding window detected it through
+frame 135. The onset thresholds and window sizes remain unchanged.
+
+For an open event, retain the absolute bounds of the contiguous unpitched
+run crossing the commit boundary. Restore this evidence once in the next
+window, stopping at silence or periodic evidence in the uncommitted tail.
+Never extend the run beyond its previously detected end without fresh
+evidence. This uses two indices, retains no additional frame arrays and
+leaves already delivered contours unchanged. A future window can still
+differ from offline analysis when no earlier window detected a run.
 
 ## Initial extraction decisions
 

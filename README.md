@@ -32,6 +32,21 @@ One Python distribution, `sonivestigia`, contains two importable subpackages.
 `sonivestigia.mono` provides feature extraction and vocal event tracking.
 Texture and Poly are planned for later phases.
 
+### Three levels on one timeline
+
+Mono tracks a voice at three levels using the same absolute frame indices.
+
+| Level | What you receive | Callback |
+| --- | --- | --- |
+| Frame | Pitch, energy and spectral measurements, including during rests | `on_features` |
+| Contour | Pitch movement, trend and vibrato across successive frames | `on_contour` |
+| Event | Start, exclusive stop and connection to the preceding vocal event | `on_event` |
+
+For example, a sustained note can yield many feature batches and several
+contour segments while remaining a single event. Subscribe to any combination.
+The stream keeps bounded analysis history even during long notes. Memory
+used by outputs you choose to save grows with the amount retained.
+
 ## Development Roadmap
 
 ### Phase 1 — Single-F0 Tracking
@@ -93,6 +108,11 @@ Tracking multiple simultaneous fundamental frequencies within a mixed acoustic s
 Sonivestigia grew out of the acoustic analysis engine developed for Vox Picta.
 The engine was extracted into a general-purpose library so other projects can
 use its measurements independently of the painting process.
+
+Mono combines single-pitch estimation, spectral measurements and vocal
+event tracking in a single NumPy pipeline. Applications can subscribe to
+frame measurements, pitch contours and completed events independently.
+The same Python code runs natively and under Pyodide.
 
 **Integration status.** Vox Picta still uses its own analysis engine. It has
 not yet integrated Sonivestigia Mono. Once integrated, it will serve as a
@@ -211,6 +231,9 @@ signal processing, computational art, and music.
 For research use, cite Sayaka Iwano, *Sonivestigia* (software), the version
 used and the [source repository](https://github.com/sai8951/sonivestigia).
 For development builds include the exact commit. See [CITATION.cff](https://github.com/sai8951/sonivestigia/blob/main/CITATION.cff).
+
+See [foundational references and dependency notices](https://github.com/sai8951/sonivestigia/blob/main/docs/provenance.md)
+and [related research on real-time voice analysis in browsers](https://github.com/sai8951/sonivestigia/blob/main/docs/research.md).
 
 ## License
 

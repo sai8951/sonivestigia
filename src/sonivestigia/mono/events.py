@@ -4,9 +4,8 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from .measurements import AcousticFeatures, HOP_LENGTH, SAMPLE_RATE
-
-HOP = HOP_LENGTH / SAMPLE_RATE
+from ..core import HOP_SECONDS as HOP
+from .measurements import AcousticFeatures
 
 
 @dataclass(frozen=True, slots=True)
@@ -98,6 +97,11 @@ def whisper_candidates(rms, band, flatness, f1, f2):
             & np.isfinite(f1) & np.isfinite(f2))
 
 
+def _periodic_frames(f):
+    """A sustained pitch or a strong individual match excludes whisper."""
+    return (smooth(f.voiced.astype(float), 8) > .38) | (f.voiced & (f.confidence >= .84))
+
+
 def unpitched_frames(f):
     """Require changing resonances and articulation, even with no periodic source."""
     mask = np.zeros(len(f.time_s), bool)
@@ -105,7 +109,7 @@ def unpitched_frames(f):
         return mask
     possible = whisper_candidates(f.rms, f.voice_band, f.flatness, f.f1_hz, f.f2_hz)
     # Ignore isolated weak lag matches. A sustained pitch excludes unpitched classification.
-    periodic = (smooth(f.voiced.astype(float), 8) > .38) | (f.voiced & (f.confidence >= .84))
+    periodic = _periodic_frames(f)
     indices = np.flatnonzero(possible & ~periodic)
     if len(indices) < 14:
         return mask

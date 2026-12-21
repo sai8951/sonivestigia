@@ -6,7 +6,6 @@ import json
 from pathlib import Path
 import subprocess
 import sys
-from unittest.mock import patch
 
 import numpy as np
 
@@ -69,15 +68,14 @@ def compare(pcm, rate, whisper):
         def _commit(self, stop, final):
             if not final:
                 seams.append(stop)
-            left, offset = self._cursor, self._offset
+            self.commit_stop = stop
+            super()._commit(stop, final)
 
-            def observe(window):
-                local = unpitched_frames(window)
-                online_mask[left:stop] = local[left-offset:stop-offset]
-                return local
-
-            with patch.object(stream, 'unpitched_frames', observe):
-                super()._commit(stop, final)
+        def _unpitched_mask(self, f):
+            local = super()._unpitched_mask(f)
+            online_mask[self._cursor:self.commit_stop] = local[
+                self._cursor-self._offset:self.commit_stop-self._offset]
+            return local
 
     analyzer = Probe(events.append, rate=rate, whisper=whisper, on_contour=contour, on_features=features)
     for i in range(0, len(pcm), 8192):

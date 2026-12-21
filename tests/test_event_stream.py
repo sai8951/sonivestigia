@@ -98,3 +98,89 @@ def test_octave_correction_only_at_real_edges():
     _correct_edges(track, True, False)
     assert not track[:2].any()
     assert np.all(track[-3:] == 12)
+
+
+def vowel_to_whisper():
+    from synthesis import aspirated_vowel
+
+    vowel = aspirated_vowel(1.6, breath=.085)
+    mix = np.clip((np.arange(len(vowel))/SAMPLE_RATE - .48)/.32, 0, 1)
+    return np.r_[vowel*(1-mix) + whisper(1.6)*mix, np.zeros(4200), whisper()]
+
+
+def test_whisper_tail_at_every_commit_phase():
+    from sonivestigia.core import HOP_LENGTH
+
+    pcm = vowel_to_whisper()
+    for shift in range(128):
+        shifted = np.pad(pcm, (shift * HOP_LENGTH, 0))
+        events, parts = run(shifted, 8192, breath=True)
+        assert [(e.first-shift, e.stop-shift) for e in events] == [(2, 136), (156, 256)]
+        mask = np.zeros(shift+258, bool)
+        for part in parts:
+            mask[part.first:part.first+len(part.pitch)] = part.unpitched
+        assert mask[shift+55:shift+136].all()
+        assert not mask[shift+136:shift+156].any()
+
+
+def test_whisper_tail_partition_invariance():
+    pcm = vowel_to_whisper()
+    expected, parts = run(pcm, len(pcm), breath=True)
+    for size in (479, 8192):
+        events, other = run(pcm, size, breath=True)
+        assert events == expected
+        for a, b in zip(parts, other, strict=True):
+            assert a.first == b.first
+            for field in ('pitch', 'trend', 'vibrato', 'unpitched'):
+                np.testing.assert_array_equal(getattr(a, field), getattr(b, field))
+
+
+@pytest.mark.parametrize("interruption", ["silence", "pitch"])
+def test_continuation_expires_at_interruption(interruption):
+    # No fresh run can qualify. Only the marked overlap may be restored.
+    f = analyze(np.zeros(256 * 64), whisper=True)
+    f.rms[:] = .01
+    if interruption == "silence":
+        f.rms[26] = 0
+    else:
+        f.voiced[26] = True
+        f.confidence[26] = .95
+    s = EventStream(lambda event: None, whisper=True)
+    s._offset, s._cursor = 64, 84
+    s._unpitched_tail = (76, 100)
+    np.testing.assert_array_equal(np.flatnonzero(s._unpitched_mask(f)), np.arange(12, 26))
+    assert not s._unpitched_mask(f).any()
+
+
+def test_whisper_tail_does_not_start_noise_event():
+    from synthesis import aspirated_vowel
+
+    pcm = vowel_to_whisper()
+    noises = [np.random.default_rng(9).normal(0, .05, 4*SAMPLE_RATE),
+              aspirated_vowel(4, breath=1, seed=3)]
+    for noise in noises:
+        assert not run(noise, 8192, breath=True)[0]
+        events, _ = run(np.r_[pcm, np.zeros(8192), noise], 479, breath=True)
+        assert [(e.first, e.stop) for e in events] == [(2, 136), (156, 256)]
+
+
+def test_pitch_only_with_formants_and_debug_status():
+    from sonivestigia.core import HOP_LENGTH, HOP_SECONDS
+
+    events, parts, batches = [], [], []
+    stream = EventStream(events.append, whisper=True, include_unpitched=False,
+                         debug=True, on_contour=parts.append,
+                         on_features=lambda first, batch: batches.append(batch))
+    assert stream.silent and stream.duration_s == 0
+    stream.push(np.zeros(HOP_LENGTH))
+    assert stream.silent and stream.duration_s == HOP_SECONDS
+    pcm = vowel_to_whisper()
+    stream.push(pcm)
+    stream.finish()
+    assert not stream.silent
+    assert stream.duration_s == (len(pcm) + HOP_LENGTH) / SAMPLE_RATE
+    reference = analyze(np.r_[np.zeros(HOP_LENGTH), pcm], whisper=True)
+    assert events == detect_events(reference)
+    assert parts and not any(part.unpitched.any() for part in parts)
+    assert all(b.minimum is not None and b.maximum is not None for b in batches)
+    np.testing.assert_array_equal(np.concatenate([b.f1_hz for b in batches]), reference.f1_hz)

@@ -8,7 +8,8 @@ integer audio to floating point relative to full scale before analysis
 without amplitude normalization. Decode files and mix channels upstream.
 
 `sonivestigia.core` exports `SAMPLE_RATE` (22050 Hz), `FRAME_LENGTH` (1024
-samples, 46.44 ms), `HOP_LENGTH` (256 samples, 11.61 ms) and
+samples, 46.44 ms), `HOP_LENGTH` (256 samples, 11.61 ms),
+`HOP_SECONDS` (HOP_LENGTH / SAMPLE_RATE) and
 `Resampler(rate, target=22050)`. Call `push(samples, final=False)` with
 successive mono arrays and set final on the last call to drain the delayed
 tail. Equal rates pass the input through. Other rates use a 32-tap windowed
@@ -21,7 +22,7 @@ padding at the edges. A final partial hop counts as a frame.
 | --- | --- |
 | `analyze(samples, sample_rate=22050, *, whisper=False)` | Return all aligned AcousticFeatures for a nonempty signal. |
 | `Analyzer(rate=22050, debug=False, on_frames=None, *, retain_features=True, whisper=False)` | Push PCM with `push(samples)`. Call `finish()` once for AcousticFeatures or None when retention is disabled. |
-| `EventStream(on_event=None, *, rate=22050, whisper=False, on_features=None, on_contour=None)` | Same push and finish sequence. At least one handler is required. Results arrive synchronously, finish returns None. |
+| `EventStream(on_event=None, *, rate=22050, whisper=False, include_unpitched=True, debug=False, on_features=None, on_contour=None)` | Same push and finish sequence. At least one handler is required. Results arrive synchronously, finish returns None. |
 | `detect_events(f, pitch=None, unpitched=None)` | Return ordered Event objects. Optional pitch is in semitones, unpitched is a frame mask. The default uses voiced evidence only. |
 | `unpitched_frames(f)` | Boolean articulation mask. All false without resonance measurements. |
 | `clean_pitch(f)` | Correct short octave jumps and interpolate gaps in semitones relative to 220 Hz. Returns zeros without valid F0. Use voiced for evidence. |
@@ -84,3 +85,14 @@ Current internal thresholds are fixed and can change between versions.
   voices and noise can yield false estimates. Streaming uses bounded context
   and may differ from offline detection. Callback selection does not change
   the frame clock. Holding all results grows memory with duration.
+
+## EventStream options and status
+
+With `whisper=True`, set `include_unpitched=False` to keep formants and
+breathy pitch detection while using only voiced evidence for events.
+The default includes articulated unpitched runs when whisper analysis is
+enabled. The option has no effect with `whisper=False`.
+`debug=True` includes per-frame minimum and maximum in feature callbacks.
+Read-only `duration_s` counts processed resampled PCM in seconds, excluding
+frame padding. Call finish to drain resampling delay. `silent` is true
+until a nonzero input sample is received, independent of voice detection.
