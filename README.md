@@ -66,7 +66,7 @@ Extraction and refinement of the existing acoustic analysis engine developed for
 - [x] Vocal event segmentation
 - [x] Pitch contour and vibrato analysis
 - [x] Validation, benchmarking, and API documentation
-- [ ] Python package distribution
+- [x] [Python package distribution](https://pypi.org/project/sonivestigia/)
 
 ### Phase 2 — Non-F0-Based Feature Tracking
 
