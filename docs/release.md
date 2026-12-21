@@ -1,15 +1,27 @@
 # Phase 1 release review
 
-The first ten README items describe implemented capabilities. The last
-two remain open until validation and distribution checks are complete.
+Core and Mono features are frozen at the API of `1fba7a3`. The local
+candidate uses the final `0.1.0` version string. Distribution remains
+open until the approved artifacts have been published and tested.
 
-| Scope | Evidence | Remaining work |
-| --- | --- | --- |
-| PCM, resampler, YIN, periodicity and spectra | [Streaming tests](../tests/test_stream.py), [tone tests](../tests/test_browser_features.py), [accuracy profile](../benchmarks/accuracy.py) | Confirm the hosted CI matrix passes on the release commit. |
-| Harmonics, resonances and breathy voice | [Whisper tests](../tests/test_whisper.py) | Check that examples and API docs describe the estimates and their limits. |
-| Segmentation, contour and vibrato | [Events](../tests/test_events.py), [online tests](../tests/test_event_stream.py), [callbacks](../tests/test_callbacks.py) | Verify the callback contract against the packaged example and tests. |
-| Validation and documentation | [API](api.md), [example](../examples/mono.py), [profiles](phase1.md) | Validate the release candidate across supported runtimes. Local recording profiles require private inputs and FFmpeg. |
-| Distribution | One pure Python wheel with core and mono, NumPy as the only runtime dependency | Choose a release version, synchronize CITATION.cff, verify package metadata and publish only after approval. |
+- [Release notes and limitations](0.1.0.md)
+- [Benchmark methods](phase1.md) and [candidate summary](validation-0.1.0.md)
+- [Build, review and publication procedure](publishing.md)
+- [Vox Picta migration plan](vox-picta-migration.md)
+
+## Development checkpoint at 1fba7a3
+
+- [x] [All six CI jobs passed](https://github.com/sai8951/sonivestigia/actions/runs/50751356775),
+  including Python 3.10 with NumPy 1.23.0.
+- [x] Rebuilt the 0.1.0.dev0 source distribution from the commit and built
+  the wheel from that archive. Both contain LICENSE. No private recordings,
+  paintings or local results were included. The installed wheel passed 91
+  tests, the streaming example and the native synthetic accuracy profile.
+- [x] Checked the API changes against the streaming example and the application.
+  See the [integration notes](phase1.md#application-trial).
+- [x] Repeat native and Pyodide validation on the selected release candidate.
+  Record runtime versions, settings, accuracy, memory and latency in a brief
+  summary. Keep private inputs and raw experiment outputs out of Git.
 
 ## Compatibility checks
 
@@ -28,26 +40,41 @@ two remain open until validation and distribution checks are complete.
 - [x] Check the MIT license and project copyright in [LICENSE](../LICENSE).
 - [x] Review the library code, tests and external dependencies at `9521847`.
   See [third-party notices and references](provenance.md) for findings and scope.
-- [ ] Recheck changes since that review and resolve any undocumented external
+- [x] Recheck changes since that review and resolve any undocumented external
   sources before tagging a release.
-- [ ] Inspect each release archive for the MIT license and exclude recordings,
+- [x] Inspect both local candidate archives for the MIT license and exclude recordings,
   artwork and local experiment outputs. Use synthetic PCM in public CI.
 
 ## Application documentation
 
 - [x] Describe Vox Picta as a planned **Reference Application** for Mono.
-  Integration is pending. The current app still runs its original engine.
+  The development branch uses Mono. Production still runs the original engine.
 - [x] Document the app’s client-side processing and the creator’s policy.
   Recordings and generated paintings stay in the browser. Only the creator’s
   sample paintings are hosted. The creator claims no rights in user-generated
   paintings and encourages sharing.
 
-## Future Vox Picta integration
+## PyPI release sequence
+
+- [ ] Confirm the distribution name `sonivestigia`, intended project access
+  and publishing credentials. Core and Mono ship together.
+- [x] Select the first release version, update pyproject.toml and CITATION.cff,
+  prepare release notes and review README installation instructions.
+- [ ] Run the release checks above on the final commit. Build the sdist and
+  wheel once, run `python -m twine check --strict dist/*` in a clean build
+  directory and verify the installed example outside the source tree.
+- [ ] After explicit approval, tag the verified commit, publish the checked
+  artifacts and test installation from PyPI in a fresh environment.
+
+## Vox Picta integration
 
 These checks belong to the application integration milestone. They do not
 block releasing the standalone library.
 
-- [ ] Pin the Mono version and test repeatability and mobile performance.
+- [x] Verify the development integration, desktop repeatability and basic
+  operation on an iPhone. See the [trial scope](phase1.md#application-trial).
+- [ ] Pin the shipped version and measure end-to-end latency and memory on
+  target devices. Repeat the same-input painting check on the release build.
 - [ ] Verify that browser processing still sends no recordings or generated
   artwork to a server. Retain the sample-only hosting policy.
 - [ ] Update the Reference Application status after the integration ships.

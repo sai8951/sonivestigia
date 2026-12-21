@@ -65,7 +65,7 @@ Extraction and refinement of the existing acoustic analysis engine developed for
 - [x] Breathy and unpitched vocal analysis
 - [x] Vocal event segmentation
 - [x] Pitch contour and vibrato analysis
-- [ ] Validation, benchmarking, and API documentation
+- [x] Validation, benchmarking, and API documentation
 - [ ] Python package distribution
 
 ### Phase 2 — Non-F0-Based Feature Tracking
@@ -114,10 +114,11 @@ event tracking in a single NumPy pipeline. Applications can subscribe to
 frame measurements, pitch contours and completed events independently.
 The same Python code runs natively and under Pyodide.
 
-**Integration status.** Vox Picta still uses its own analysis engine. It has
-not yet integrated Sonivestigia Mono. Once integrated, it will serve as a
-**Reference Application** for Mono, showing how pitch, dynamics, timbre,
-vibrato and breathiness can guide a visual composition.
+**Integration status.** The [Vox Picta development build](https://github.com/sai8951/vox-picta/commit/222f02a6d80ffc540f7dad8295a9b2823e312c82)
+uses Mono's public streaming API in all four voice modes. A manual trial
+confirmed operation in Chrome on an iPhone over local HTTPS. The public
+site still uses the original engine. Vox Picta is planned as a
+**Reference Application** for Mono once the integration ships.
 
 **Privacy and artwork.** Vox Picta processes your voice and creates your
 painting in your browser. It never sends your recording or generated artwork
@@ -149,11 +150,17 @@ Sonus Pictus is intended to serve as an application of Sonivestigia Texture and 
 
 ## Project Status
 
-Phase 1 is in development. See the [API reference](https://github.com/sai8951/sonivestigia/blob/main/docs/api.md),
+Phase 1 features are frozen for the 0.1.0 release. See the [API reference](https://github.com/sai8951/sonivestigia/blob/main/docs/api.md),
 [release checklist](https://github.com/sai8951/sonivestigia/blob/main/docs/release.md) and [validation plan](https://github.com/sai8951/sonivestigia/blob/main/docs/phase1.md).
 Requires Python 3.10+ and NumPy 1.23+. NumPy is the only runtime dependency.
 
-Install locally with `python -m pip install -e ".[test]"` and run `python -m pytest`.
+For the first release, install the verified local wheel with
+`python -m pip install ./sonivestigia-0.1.0-py3-none-any.whl` from its directory.
+Once published, install from PyPI with `python -m pip install sonivestigia==0.1.0`.
+See the [release notes](https://github.com/sai8951/sonivestigia/blob/main/docs/0.1.0.md)
+for supported use cases and limitations.
+
+For development, install locally with `python -m pip install -e ".[test]"` and run `python -m pytest`.
 
 ```python
 import numpy as np

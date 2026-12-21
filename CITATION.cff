@@ -5,6 +5,6 @@ type: software
 authors:
   - family-names: Iwano
     given-names: Sayaka
-version: "0.1.0.dev0"
+version: "0.1.0"
 repository-code: "https://github.com/sai8951/sonivestigia"
 license: MIT

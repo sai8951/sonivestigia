@@ -25,8 +25,10 @@ jobs:
           python-version: ${{ matrix.python }}
       - name: Build wheel from source distribution
         run: |
-          python -m pip install build
+          python -m pip install build twine
           python -m build
+          python scripts/check_release.py dist
+          python -m twine check --strict dist/*
       - name: Install wheel in a fresh environment
         run: |
           python -m venv "$RUNNER_TEMP/verify"

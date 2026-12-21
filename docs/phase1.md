@@ -9,6 +9,24 @@ switches to Mono. It is only needed for historical comparisons.
 Keep that checkout read-only. Use its measurements to investigate regressions.
 Neither old numerical results nor old paintings are acceptance criteria.
 
+## Application trial
+
+[Vox Picta 91372c2](https://github.com/sai8951/vox-picta/commit/91372c2)
+used the public EventStream API from Sonivestigia 1fba7a3 in cool, pure,
+pitch and whisper-off modes. The final application change at 222f02a
+updated the sample WebP only.
+
+- On desktop, two private recordings in four modes produced identical
+  event lists, drawing commands and PNG bytes for single pushes and
+  997-sample chunks. Three synthetic cases per mode also matched the
+  preceding application pipeline in the migration checks.
+- The browser build produced 23 events for the Happy Birthday sample.
+  The full-resolution PNG matched the archived original byte for byte.
+  This observation does not imply identical output for all inputs or versions.
+- The application author confirmed operation in Chrome on an iPhone over
+  local HTTPS. This was a functional check. No device timing, memory or
+  network trace was collected. Safari and Android remain unverified.
+
 ## Acceptance and sequence
 
 1. Measure the original Analyzer in fresh native and Pyodide processes before extraction.
@@ -33,8 +51,11 @@ recent history and bounded batches in callback mode. Callers must release blocks
 
 ## Profiles
 
-Run from the repository root with Python 3.10+, NumPy and Node. Use the sibling
-Vox Picta local dist/runtime/pyodide bundle. Set PYTHON to the native interpreter.
+Run from the repository root with Python 3.10+, NumPy and Node.
+The optional `vox_picta` baseline expects the historical snapshot above
+at `../vox-picta`. Use a separate benchmarking workspace for that comparison.
+The integrated development branch no longer has the original analysis modules.
+For Pyodide, use the sibling Vox Picta local `dist/runtime/pyodide` bundle. Set PYTHON to the native interpreter.
 
     mkdir -p results
     sh benchmarks/run.sh vox_picta > results/reference.jsonl

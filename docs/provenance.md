@@ -61,3 +61,13 @@ heuristics. No specific publication was identified as their source.
 See [API definitions and limitations](api.md) for the measured quantities.
 
 See [related research](research.md) for comparisons with browser systems.
+
+## 0.1.0 candidate review
+
+The subsequent runtime changes through `1fba7a3` expose clock and stream
+status, split periodic evidence from onset detection and carry a bounded
+unpitched interval. The import changes reference only existing package
+modules. Review of the delta, tests and benchmark changes identified no
+additional external implementation or notice requirement. The release
+preparation changes metadata, documentation and verification tooling only.
+The earlier limitation concerning unmarked sources still applies.
