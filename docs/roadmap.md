@@ -1,0 +1,59 @@
+# Development roadmap
+
+[Sonivestigia Mono 0.1.0](https://github.com/sai8951/sonivestigia/blob/main/docs/0.1.0.md) covers Phase 1.
+Texture and Poly are planned extensions.
+
+## Phase 1 — Single-F0 Tracking
+
+**Sonivestigia Mono**
+
+Extraction and refinement of the existing acoustic analysis engine developed for Vox Picta.
+
+- [x] Streaming PCM analysis
+- [x] Windowed-sinc resampling
+- [x] FFT-based YIN pitch estimation
+- [x] Pitch confidence from periodicity (YIN and optional breathy-voice support)
+- [x] RMS and spectral feature extraction
+- [x] Harmonic content analysis
+- [x] Formant estimation (F1/F2 envelope peaks in whisper mode)
+- [x] Breathy and unpitched vocal analysis
+- [x] Vocal event segmentation
+- [x] Pitch contour and vibrato analysis
+- [x] Validation, benchmarking, and API documentation
+- [x] [Python package distribution](https://pypi.org/project/sonivestigia/)
+
+## Phase 2 — Non-F0-Based Feature Tracking
+
+**Sonivestigia Texture**
+
+Extending acoustic analysis beyond fundamental frequency to characterize sounds with or without a stable pitch.
+
+- [ ] Frequency-band energy tracking
+- [ ] Spectral structure and temporal evolution
+- [ ] Transient detection
+- [ ] Aperiodic and noise-like sound analysis
+- [ ] Acoustic event segmentation
+- [ ] Environmental sound analysis
+- [ ] Validation and benchmarking
+- [ ] Python package distribution
+
+## Phase 3 — Multi-F0 Tracking
+
+**Sonivestigia Poly**
+
+Tracking multiple simultaneous fundamental frequencies within a mixed acoustic signal.
+
+- [ ] Multi-F0 estimation
+- [ ] Harmonic attribution
+- [ ] Independent pitch contour tracking
+- [ ] Overlapping pitched event analysis
+- [ ] Polyphonic vocal and musical analysis
+- [ ] Validation and benchmarking
+- [ ] Python package distribution
+
+## Development and releases
+
+For development, install locally with `python -m pip install -e ".[test]"` and run `python -m pytest`.
+
+- [Validation plan](https://github.com/sai8951/sonivestigia/blob/main/docs/phase1.md) and [0.1.0 results](https://github.com/sai8951/sonivestigia/blob/main/docs/validation-0.1.0.md)
+- [Release checklist](https://github.com/sai8951/sonivestigia/blob/main/docs/release.md) and [publishing instructions](https://github.com/sai8951/sonivestigia/blob/main/docs/publishing.md)
