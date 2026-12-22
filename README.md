@@ -36,10 +36,29 @@ contain `NaN`, which `np.nanmedian` skips.
 
 ## Documentation
 
+### Usage
+
 - [Streaming guide](https://github.com/sai8951/sonivestigia/blob/main/docs/streaming.md) and [runnable example](https://github.com/sai8951/sonivestigia/blob/main/examples/mono.py)
 - [API reference](https://github.com/sai8951/sonivestigia/blob/main/docs/api.md)
+
+### Project
+
 - [Project background and applications](https://github.com/sai8951/sonivestigia/blob/main/docs/project.md)
-- [Development roadmap](https://github.com/sai8951/sonivestigia/blob/main/docs/roadmap.md) and validation
+- [Development roadmap](https://github.com/sai8951/sonivestigia/blob/main/docs/roadmap.md)
+- [Related research](https://github.com/sai8951/sonivestigia/blob/main/docs/research.md)
+- [Foundational references and third-party notices](https://github.com/sai8951/sonivestigia/blob/main/docs/provenance.md)
+
+### Validation
+
+- [Phase 1 validation plan and benchmark methods](https://github.com/sai8951/sonivestigia/blob/main/docs/phase1.md)
+- [Validation results for 0.1.0](https://github.com/sai8951/sonivestigia/blob/main/docs/validation-0.1.0.md)
+
+### Development & Releases
+
+- [Release notes and limitations for 0.1.0](https://github.com/sai8951/sonivestigia/blob/main/docs/0.1.0.md)
+- [Release checklist](https://github.com/sai8951/sonivestigia/blob/main/docs/release.md)
+- [Publishing to PyPI](https://github.com/sai8951/sonivestigia/blob/main/docs/publishing.md)
+- [Original Vox Picta migration plan](https://github.com/sai8951/sonivestigia/blob/main/docs/vox-picta-migration.md)
 
 ## Citation
 
