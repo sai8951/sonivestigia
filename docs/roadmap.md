@@ -28,6 +28,10 @@ Extraction and refinement of the existing acoustic analysis engine developed for
 
 **Sonivestigia Texture**
 
+The [0.2.0 research plan](texture.md) defines the first milestone for
+band energy, spectral change and attack detection. Event segmentation
+and environmental sound analysis remain later Phase 2 work.
+
 Extending acoustic analysis beyond fundamental frequency to characterize sounds with or without a stable pitch.
 
 - [ ] Frequency-band energy tracking
