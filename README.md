@@ -154,9 +154,12 @@ Phase 1 features are frozen for the 0.1.0 release. See the [API reference](https
 [release checklist](https://github.com/sai8951/sonivestigia/blob/main/docs/release.md) and [validation plan](https://github.com/sai8951/sonivestigia/blob/main/docs/phase1.md).
 Requires Python 3.10+ and NumPy 1.23+. NumPy is the only runtime dependency.
 
-For the first release, install the verified local wheel with
-`python -m pip install ./sonivestigia-0.1.0-py3-none-any.whl` from its directory.
-Once published, install from PyPI with `python -m pip install sonivestigia==0.1.0`.
+Install from PyPI in your virtual environment:
+
+```bash
+pip install sonivestigia
+```
+
 See the [release notes](https://github.com/sai8951/sonivestigia/blob/main/docs/0.1.0.md)
 for supported use cases and limitations.
 
