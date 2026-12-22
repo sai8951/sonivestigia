@@ -1,5 +1,7 @@
 # 0.1.0 candidate validation
 
+[← Back to README · Documentation](https://github.com/sai8951/sonivestigia/blob/main/README.md#documentation)
+
 Measured on Apple Silicon, macOS, with the frozen library source from
 `7a21f8a`. Native Python 3.13.18 used NumPy 2.5.5. Node 24.24.0 hosted
 Pyodide 0.28.3, Python 3.13.2 and NumPy 2.2.5. Each cell is a single

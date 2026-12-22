@@ -1,5 +1,7 @@
 # Vox Picta after Sonivestigia publication
 
+[← Back to README · Documentation](https://github.com/sai8951/sonivestigia/blob/main/README.md#documentation)
+
 Plan only. Based on Vox Picta `dev/sonivestigia_pkg` at `222f02a`.
 Start after the 0.1.0 wheel is available and its SHA-256 matches the approved
 release manifest. Until then use the locally verified wheel for experiments.

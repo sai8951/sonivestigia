@@ -1,5 +1,7 @@
 # Phase 1 release review
 
+[← Back to README · Documentation](https://github.com/sai8951/sonivestigia/blob/main/README.md#documentation)
+
 Core and Mono features are frozen at the API of `7a21f8a`. The local
 candidate uses the final `0.1.0` version string. Distribution remains
 open until the approved artifacts have been published and tested.

@@ -1,5 +1,7 @@
 # PyPI Trusted Publishing
 
+[← Back to README · Documentation](https://github.com/sai8951/sonivestigia/blob/main/README.md#documentation)
+
 [PyPI release](../.github/workflows/publish.yml) is independent of the
 six-job CI matrix. Both operations require a manual dispatch. A push, a
 tag, a GitHub release or a successful CI run cannot start publication.

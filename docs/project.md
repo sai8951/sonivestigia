@@ -1,5 +1,7 @@
 # Project background
 
+[← Back to README · Documentation](https://github.com/sai8951/sonivestigia/blob/main/README.md#documentation)
+
 *Project initiated: December 21, 2026*
 
 ## Overview

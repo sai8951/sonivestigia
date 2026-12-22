@@ -1,5 +1,7 @@
 # Third-party notices and foundational references
 
+[← Back to README · Documentation](https://github.com/sai8951/sonivestigia/blob/main/README.md#documentation)
+
 ## Review scope
 
 The review of Sonivestigia 0.1.0.dev0 at `12434ab` covered source files,

@@ -1,5 +1,7 @@
 # Streaming audio analysis
 
+[← Back to README · Documentation](https://github.com/sai8951/sonivestigia/blob/main/README.md#documentation)
+
 ## Architecture
 
 One Python distribution, `sonivestigia`, contains two importable subpackages.
