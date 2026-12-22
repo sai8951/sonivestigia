@@ -58,7 +58,6 @@ contain `NaN`, which `np.nanmedian` skips.
 - [Release notes and limitations for 0.1.0](https://github.com/sai8951/sonivestigia/blob/main/docs/0.1.0.md)
 - [Release checklist](https://github.com/sai8951/sonivestigia/blob/main/docs/release.md)
 - [Publishing to PyPI](https://github.com/sai8951/sonivestigia/blob/main/docs/publishing.md)
-- [Original Vox Picta migration plan](https://github.com/sai8951/sonivestigia/blob/main/docs/vox-picta-migration.md)
 
 ## Citation
 

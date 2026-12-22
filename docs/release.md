@@ -9,7 +9,6 @@ open until the approved artifacts have been published and tested.
 - [Release notes and limitations](0.1.0.md)
 - [Benchmark methods](phase1.md) and [candidate summary](validation-0.1.0.md)
 - [Build, review and publication procedure](publishing.md)
-- [Vox Picta migration plan](vox-picta-migration.md)
 
 ## Development checkpoint at 7a21f8a
 

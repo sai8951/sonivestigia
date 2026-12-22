@@ -113,6 +113,6 @@ A skipped job is not evidence of publication. Check the publish step itself.
 
 Verify both SHA-256 values on PyPI, install the exact version in a fresh
 environment outside the checkout, run pip check and the example. Record
-the release link before starting the [application migration](vox-picta-migration.md).
+the release link.
 If an upload partially succeeds, stop and inspect published files and hashes
 before deciding how to recover. Rerunning the publish job is disabled.
