@@ -6,7 +6,7 @@
 have been collected yet. The numerical targets below are engineering decisions
 to review on development data before opening the held-out set.
 
-## Research question
+## Research motivation
 
 Can we track how sound changes without first deciding whether it has a pitch?
 Consider a steady hiss, the same hiss fading in, a filter sweeping across it
@@ -27,6 +27,80 @@ source recognition or a universal scale of roughness.
 [Bello et al. (2005)](https://ieeexplore.ieee.org/document/1495485/)
 describe several kinds of onset evidence. We will test level rise and spectral
 change separately before deciding whether to combine them.
+
+## Research Questions and Limitations
+
+1. **Timing.** Can a 46.44 ms window meet the 12 ms median absolute
+   attack error target? The 11.61 ms hop sets the timestamp grid. Window
+   smoothing and peak selection can shift detections earlier or later.
+   Measure signed bias and missed attacks alongside absolute error.
+2. **Low frequencies.** How well can six bin centers below 125 Hz (including
+   DC) track changes within that band? Bin spacing alone does not measure
+   resolving power. Test both energy leaking across 125 Hz and movement
+   within the band that a single band total can hide.
+3. **Generalization.** The minimum twelve real recordings are exploratory.
+   Use them to find failure cases. Claims across environments, devices or
+   source populations require a larger independent corpus with recordings
+   grouped by source and session to prevent overlap between splits.
+4. **Perception.** Acoustic texture here is an operational description of
+   the signal. Listener annotations below concern attack timing only.
+   Whether these features predict perceived roughness, smoothness, grain
+   or density remains open and requires separate controlled listening tests.
+
+### Window-length comparison
+
+Use 1,024 samples as the reference throughout the protocols below. Run
+this comparison on development data before selecting the release settings.
+Pair runs on identical resampled PCM, frame centers, seeds, gains and onset
+times. Fix the rate at 22,050 Hz and hop at 256 samples. Vary only the
+periodic Hann length N and its matching FFT length. Use N in the power
+normalization, recompute bin frequencies and retain the same band edges.
+
+| N (samples) | Duration (ms) | Bin spacing (Hz) | Centers below 125 Hz | Half-window lookahead (ms) |
+| ---: | ---: | ---: | ---: | ---: |
+| 256 | 11.61 | 86.13 | 2 | 5.80 |
+| 512 | 23.22 | 43.07 | 3 | 11.61 |
+| 1024 | 46.44 | 21.53 | 6 | 23.22 |
+| 2048 | 92.88 | 10.77 | 12 | 46.44 |
+
+**Timing and smoothing.** First compare raw level envelopes and cue peaks
+before thresholding. Sweep an isolated impulse through all 256 sample
+offsets within a hop. Include the exact Hann endpoint, where a nonoverlapping
+256-sample window can miss an impulse entirely. Count zero responses as
+misses. For a sustained tone with a step in gain, measure the 10–90% rise
+time between steady power levels. Repeat with 5, 20 and 50 ms linear gain
+ramps and report the measured rise time beside the input power rise time.
+Use identical carrier phases across runs and exclude padded edges.
+
+Then freeze the reference detector and threshold selected on development
+data and run all four lengths on the attack and negative fixtures below.
+Report metrics by attack family and hop offset, including the fraction
+missed. Compare timing on attacks matched at both lengths to expose
+selection bias. Report separately any second pass that tunes each length
+with the same candidate grid. Keep delivery latency separate from timestamp
+error. Add one peak-picking hop to the half-window delay before accounting
+for resampling and buffering.
+
+**Low-frequency detail.** Use equal-RMS sinusoids from 25 to 200 Hz in
+5 Hz steps at four starting phases spaced by a quarter cycle. Analyze two
+seconds per tone. For interior frames plot median and 5th–95th percentile
+centroid error and the fraction of power below 125 Hz against input frequency.
+Report the transition width between 90% and 10% low-band share where both
+crossings exist. Mark missing crossings explicitly. Compare a 40 to 100 Hz
+linear sweep over four seconds with its reverse. Measure centroid error
+against instantaneous frequency at frame centers and check whether band
+share alone distinguishes sweep direction. These tests assess single-source
+tracking. They do not establish separation of simultaneous low tones.
+
+**Selection.** Record paired differences from the reference in timing,
+recall, false alarms, leakage, throughput, memory and latency on both runtimes.
+Keep 1,024 samples if it meets the gates and no alternative improves timing
+or low-band accuracy without a material trade-off. Document the choice and
+any revised protocol before held-out evaluation. If different lengths win
+on attacks and low frequencies, benchmark a short-window detector alongside
+a long-window spectrum on the same frame clock. Include alignment delay and
+the cost of both transforms. This comparison does not commit 0.2.0 to a
+multi-resolution API. If no configuration passes, revisit the design.
 
 ## Release boundary
 
@@ -122,7 +196,7 @@ frames for stationary measurements and test padding separately.
 | Equal-RMS low and high tones, fixed-seed white noise | Centroid orders the tones, median flatness higher for noise than either tone |
 | Steady and 4 Hz amplitude-modulated copies of a tone | Strongest non-DC level modulation within 0.25 Hz of 4 Hz over eight seconds, stable dominant band |
 
-### 2. Measure detection and generalization
+### 2. Measure detection and explore real recordings
 
 Generate 10-second clips at 22,050, 44,100 and 48,000 Hz. Use seeds 0–19
 for development and 100–119 for evaluation, per condition. Keep all rate
@@ -165,7 +239,7 @@ establish real-world accuracy. Keep private audio out of the distribution.
   at fixed block size. Assert fixed bounds on buffered samples and history.
   Record peak memory, throughput and p95 callback delay on named hardware.
   Require processing time below audio duration in both runtimes after warmup.
-  Separate compute time from 512 samples of window lookahead, one peak hop,
+  Separate compute time from N/2 samples of window lookahead, one peak hop,
   resampling delay and batching.
 - Run the existing Mono suite and compare the 0.1.0 reference fixtures before
   and after any shared-code change. Block release on a Mono regression.
