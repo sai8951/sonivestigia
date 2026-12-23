@@ -4,10 +4,10 @@
 
 ## Architecture
 
-One Python distribution, `sonivestigia`, contains two importable subpackages.
 `sonivestigia.core` provides the shared frame clock and resampler.
-`sonivestigia.mono` provides feature extraction and vocal event tracking.
-Texture and Poly are planned for later phases.
+`sonivestigia.mono` tracks a single dominant voice, pitch and vocal events.
+[Texture](texture-api.md) measures acoustic changes in any mixture.
+The rest of this guide covers Mono.
 
 ### Three levels on one timeline
 

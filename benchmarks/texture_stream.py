@@ -7,6 +7,7 @@ from time import perf_counter
 
 import numpy as np
 import windows as ref
+from sonivestigia import texture
 from sonivestigia.core import HOP_LENGTH as H, SAMPLE_RATE as R, Resampler
 
 W = np.hanning(1025)[:-1]
@@ -153,7 +154,20 @@ def memory():
         2**20 if sys.platform == 'darwin' else 1024), None
 
 
-def speed(dual, block, minutes, rate):
+def columns(f):
+    return np.column_stack((f.level, f.band_power, f.band_share, f.centroid_hz,
+                            f.flatness, f.change, f.rise_db, f.score))
+
+
+def speed(mode, block, minutes, rate):
+    def make(callback):
+        if mode == 'public':
+            return texture.Stream(rate, on_frames=lambda f: callback(
+                f.first, f.level, f.attack_frames))
+        if mode not in ('single', 'dual'):
+            raise ValueError(mode)
+        return Stream(rate, mode == 'dual', callback)
+
     # A fixed input loop, no growing output list or timing trace.
     x = np.random.default_rng(7).normal(0, .005, block*128).astype(np.float32)
     x[::11025] = .8
@@ -173,13 +187,14 @@ def speed(dual, block, minutes, rate):
     def p95(hist):
         return int(hist.cumsum().searchsorted(.95*hist.sum()))
 
-    s = Stream(rate, dual, lambda *_: None)
+    s = make(lambda *_: None)
     for _ in range(3):
         s.push(x)
     s.finish()
-    s = Stream(rate, dual, discard)
+    s = make(discard)
     sent = 0
     begin = perf_counter()
+    tail = 0
     for minute in range(1, minutes+1):
         while sent < minute*60*rate:
             pos = sent % len(x)
@@ -187,17 +202,23 @@ def speed(dual, block, minutes, rate):
             sent += size
             tick = perf_counter()
             s.push(x[pos:pos+size])
+            if mode == 'public':
+                tail = max(tail, len(s._buf))
+                assert tail < 1024 and len(s._attacks.history) <= 43
         if minute == minutes:
             tick = perf_counter()
             s.finish()
-            assert s.first == (minutes*60*R+H-1)//H and lag.sum() == s.first
+        first = s._first if mode == 'public' else s.first
+        if minute == minutes:
+            assert first == (minutes*60*R+H-1)//H and lag.sum() == first
         if minute in (1, 10, 60):
             elapsed = perf_counter()-begin
-            print(json.dumps(dict(dual=dual, rate=rate, block=block, minutes=minute,
+            print(json.dumps(dict(mode=mode, rate=rate, block=block, minutes=minute,
                                   elapsed=elapsed, realtime=sent/rate/elapsed,
                                   memory=memory(), p95_ms=p95(lag)/100,
-                                  work_us=p95(work), frames=s.first, hits=hits,
-                                  tail=s.max_tail, history=len(s.history),
+                                  work_us=p95(work), frames=first, hits=hits,
+                                  tail=tail if mode == 'public' else s.max_tail,
+                                  history=len(s._attacks.history if mode == 'public' else s.history),
                                   python=platform.python_version(), numpy=np.__version__)),
                   flush=True)
 
@@ -240,7 +261,7 @@ def fixtures():
         yield rate, x
 
 
-def verify():
+def verify(public=False):
     chunks = (0, 1, 255, 256, 257, 4096, -1, -2)
     for case, (rate, x) in enumerate(fixtures()):
         for dual in (False, True):
@@ -258,7 +279,11 @@ def verify():
                     outputs.append(rows)
                     attacks.extend(events)
 
-                stream = Stream(rate, dual, collect)
+                if public and dual:
+                    stream = texture.Stream(rate, on_frames=lambda f: collect(
+                        f.first, columns(f), f.attack_frames))
+                else:
+                    stream = Stream(rate, dual, collect)
                 rng = np.random.default_rng(13)
                 pos = 0
                 if block == -2:
@@ -276,7 +301,11 @@ def verify():
                         assert cursor == max(0, (min(pos, len(x))-right)//H+1)
                 stream.finish()
                 data = np.vstack(outputs)
-                assert cursor == (stream.total + H-1)//H == len(expected)
+                assert cursor == len(expected)
+                if public and dual and not block:
+                    result = texture.analyze(x, rate)
+                    np.testing.assert_array_equal(columns(result), data)
+                    np.testing.assert_array_equal(result.attack_frames, attacks)
                 assert hits == attacks
                 np.testing.assert_allclose(data, expected, rtol=1e-5, atol=1e-7)
                 if not block:
@@ -311,10 +340,36 @@ def compare(paths):
         np.testing.assert_allclose(x, y, rtol=1e-5, atol=1e-7)
 
 
+def development():
+    """Compare the public implementation against the original development grid."""
+    positive, controls = [], []
+    for rate in ref.RATES:
+        for seed in range(20):
+            for kind, bed, raw, truth in ref.fixtures(rate, seed):
+                pcm = raw.astype(np.float32)
+                f = texture.analyze(pcm, rate)
+                expected, hits = batch(pcm, rate, True)
+                np.testing.assert_array_equal(f.attack_frames, hits)
+                np.testing.assert_allclose(columns(f), expected, rtol=1e-5, atol=1e-7)
+                times = f.attack_times_s
+                # The minimum gap exceeds twice the matching tolerance.
+                errors = np.full(len(truth), np.nan)
+                if len(times) and len(truth):
+                    delta = 1000 * (times[:, None] - truth)
+                    errors = delta[abs(delta).argmin(axis=0), np.arange(len(truth))]
+                    errors[abs(errors) > 25] = np.nan
+                group = positive if len(truth) else controls
+                group.append((len(times), errors))
+    print(json.dumps(dict(positive=ref.metrics(positive), controls=ref.metrics(controls),
+                          clips=len(positive)+len(controls))))
+
+
 if __name__ == '__main__':
-    if sys.argv[-1] == 'verify':
-        verify()
+    if sys.argv[-1] == 'development':
+        development()
+    elif sys.argv[-1] == 'verify':
+        verify('public' in sys.argv)
     elif sys.argv[1] == 'compare':
         compare(sys.argv[2:])
     else:
-        speed(sys.argv[-4] == 'dual', *map(int, sys.argv[-3:]))
+        speed(sys.argv[-4], *map(int, sys.argv[-3:]))

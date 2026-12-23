@@ -6,6 +6,8 @@
 have been collected yet. The numerical targets below are engineering decisions
 to review on development data before opening the held-out set.
 
+[Texture API](texture-api.md) · [Development validation](texture-validation.md)
+
 ## Research motivation
 
 Can we track how sound changes without first deciding whether it has a pitch?
