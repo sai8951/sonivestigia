@@ -244,3 +244,94 @@ No fixed frame should be discarded. An application that needs source
 onset timing should retain the decoded time origin and flag early peaks
 for interpretation. This study does not establish false-positive rates
 or complete the independent two-listener review.
+
+## Sustained vowel at recorder startup
+
+**The Mac recording contains a short, decaying signal in the first
+84 ms. We could not establish that it carries the sustained vowel's
+pitch and harmonic series.** On the iPhone 17, the same test detected
+a clear vowel pattern within that interval. This comparison uses four
+additional exploratory takes, one per device and condition. The speaker
+either sustained a vowel before pressing record or waited approximately
+two seconds before starting. The latter is a control for sound present
+without the intended vowel at startup. No independent data were used.
+
+### Time origin and reference
+
+Use the installed 43b20e1 wheel and the two decoding paths above. All
+times below start at the first retained 48 kHz mono sample. For these
+two Mac files only, discard the 2,112 priming samples retained by
+FFmpeg. Keep the direct iPhone output and the Apple-decoded output on
+both devices intact. The measurements below agreed at the displayed
+precision across both paths. This compares decoders of the same AAC
+files and cannot rule out effects introduced during recording or encoding.
+
+Use Mono to estimate each take's median F0 over a later 300 ms voiced
+interval beginning at 0.300 s for sustained takes and 2.700 s for
+delayed takes. Compare the initial 4,032 samples with the first 4,032
+samples of that reference interval. The later pitch differs across takes,
+so each recording supplies its own reference. No Omnia attack decision
+enters the pitch comparison.
+
+| Device and condition | Later F0 (Hz) | Initial RMS relative to reference (dB) | Harmonic share, initial → reference | Period correlation, initial → reference |
+| --- | ---: | ---: | ---: | ---: |
+| Mac, already voicing | 218.4 | −42.1 | 1.3% → 93.8% | −0.029 → 0.938 |
+| Mac, delayed voice | 209.3 | −38.3 | 10.3% → 91.4% | −0.148 → 0.934 |
+| iPhone 17, already voicing | 206.3 | −7.7 | 84.5% → 95.9% | 0.859 → 0.943 |
+| iPhone 17, delayed voice | 202.2 | −46.7 | 3.5% → 94.2% | −0.241 → 0.929 |
+
+- Compute RMS on the original samples. For spectral analysis subtract
+  the interval mean, apply a symmetric Hann window and calculate squared
+  magnitudes of a 48,000-point real FFT. Sum bins within ±15 Hz of each
+  of the first eight multiples of F0, including F0, rounding each center
+  to the nearest Hz. Divide by the sum over all nonnegative bins. This
+  descriptive share includes incidental energy. It is neither a fraction
+  of speech nor a probability. Zero padding samples the spectrum at 1 Hz
+  but the native spacing for 84 ms is about 11.9 Hz.
+- For the mean-centered, untapered samples z and lag L rounded from
+  48,000 / F0, compute dot(z[L:], z[:-L]) / dot(z, z). Decay or pitch
+  drift can lower this value. Negative values do not imply silence.
+
+### Is a short fragment hidden by averaging?
+
+On Mac, 88.7% of the initial interval's energy fell in its first 20 ms
+during the sustained take and 99.4% in the delayed control. Both then
+had exact zeros starting at 84 ms, lasting to 126.7 and 148 ms
+respectively. Thus a transient followed by a gap also occurred with
+no intended vowel. The two transients need not have the same source.
+
+The Mac sustained take's strongest initial spectral peak was near 45 Hz.
+Its later 84 ms reference had peaks near 219, 437, 657 and 875 Hz.
+Inspecting 0–24, 24–48 and 48–84 ms separately found an early component
+near 874 Hz, but no persistent sequence at those multiples. Short windows
+have limited frequency resolution. A weak or brief vocal contribution
+remains possible. In contrast, the iPhone sustained take had peaks near
+206, 415, 620 and 828 Hz across the full initial window. The series was
+clear in the 48–84 ms portion. This does not establish voice at sample zero.
+
+Two sensitivity checks support the comparison:
+
+- Allow an alternative F0 anywhere from 170 to 260 Hz in 1 Hz steps.
+  The maximum initial harmonic share was 2.35% on Mac and 86.36% on
+  iPhone for the sustained takes. The delayed controls reached 15.41%
+  and 9.69% respectively. Searching many pitches can raise chance overlap.
+- Move the Mac sustained window to 170–254 ms while keeping the same
+  later F0. The harmonic share rose to 85.3% and period correlation to
+  0.924. The same measurement can recover the vowel soon after the gap.
+
+### Interpretation and next control
+
+A recording path that takes time to start is plausible. The shared gap
+on the Mac with and without prior phonation supports that explanation.
+It cannot identify a physical switch, microphone activation, OS buffering,
+gain processing, the recording app or AAC encoding as the cause. The
+pattern is present in decoded samples before Omnia processing. An early
+attack can describe a real change in those samples without marking the
+speaker's onset. Keep startup observations and the current detector.
+
+For a stronger test, play a continuous known tone with harmonics and
+record a separate uninterrupted reference. Repeat cold starts and immediate
+restarts on the same Mac, keeping input and gain settings fixed. Compare
+Voice Memos with a second recorder using uncompressed PCM. Align to the
+reference and check the gap and return of harmonics across trials before
+attributing the delay to a specific stage.
