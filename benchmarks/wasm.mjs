@@ -20,11 +20,11 @@ function copy(dir) {
     }
 }
 copy(target);
-if (seconds === 'omnia_stream') {
+if (['omnia_stream','omnia_low'].includes(seconds)) {
     py.FS.writeFile('/src/windows.py', fs.readFileSync(new URL('./windows.py', import.meta.url)));
 }
 py.setStdout({batched:line=>console.log(JSON.stringify({...JSON.parse(line),runtime_ms,pyodide:py.version}))});
 py.runPython('import sys; sys.argv = '+JSON.stringify(['stream.py',target,seconds,...process.argv.slice(4)]));
 py.runPython("sys.path.insert(0, '/src')");
-const script = ['accuracy','capture','events','windows','omnia_stream'].includes(seconds) ? './'+seconds+'.py' : './stream.py';
+const script = ['accuracy','capture','events','windows','omnia_stream','omnia_low'].includes(seconds) ? './'+seconds+'.py' : './stream.py';
 py.runPython(fs.readFileSync(new URL(script,import.meta.url),'utf8'));
