@@ -2,12 +2,16 @@
 
 [← Omnia API](omnia-api.md) · [Research plan](omnia.md) · [README](../README.md#documentation)
 
-The implementation reproduces the 512-sample detector and 1,024-sample
-descriptors on the development inputs. Keep this pair for the next
-evaluation. No held-out seeds (100–119), independent recordings or
-listening ratings were used. All thresholds remain development choices.
+This historical development report established the 512-sample detector
+and 1,024-sample descriptors on the development inputs. It used only
+development seeds and the values selected at that stage. The separate
+[independent synthetic evaluation](omnia-independent-result.md) later
+passed the frozen configuration once, and the
+[release verification](validation-0.2.0.md) records the installed-wheel
+compatibility and runtime checks. The independent results are reported
+separately from these development and exploratory observations.
 
-## What shipped on this branch
+## Implementation scope
 
 The NumPy implementation exposes batch and synchronous streaming analysis
 with selectable frame measurements and sparse attack indices. The two
@@ -126,7 +130,8 @@ maintainer approved deferring the [two-listener study](omnia.md#listener-agreeme
 No listener agreement was measured. Omnia describes changes in the
 supplied mixture. Applications decide which changes matter. Claims about
 attack detection accuracy for this release are limited to the synthetic
-conditions actually evaluated. Independent synthetic evaluation is pending.
+conditions actually evaluated. The later [independent synthetic evaluation](omnia-independent-result.md)
+passed the specified synthetic gates; these recordings remain exploratory.
 
 ### Coverage and change of material
 

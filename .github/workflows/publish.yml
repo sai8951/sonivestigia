@@ -44,6 +44,7 @@ jobs:
           python -m pip install pytest dist/*.whl
           python -m pip check
           python -I examples/mono.py
+          python -I examples/omnia.py
           python -I -m pytest -q -c /dev/null tests
           python -I benchmarks/accuracy.py sonivestigia
           sha256sum --check "$RUNNER_TEMP/manifest"

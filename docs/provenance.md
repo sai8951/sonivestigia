@@ -73,3 +73,15 @@ modules. Review of the delta, tests and benchmark changes identified no
 additional external implementation or notice requirement. The release
 preparation changes metadata, documentation and verification tooling only.
 The earlier limitation concerning unmarked sources still applies.
+
+## 0.2.0 candidate review
+
+Compared the Core and Mono sources with the published 0.1.0 wheel.
+The two added Omnia Python files implement the documented Hann-windowed
+power descriptors and relative-rise detector using NumPy and the existing
+Core resampler. The source review identified no newly bundled third-party
+implementation or binary. NumPy remains the only runtime requirement.
+The final distribution audit checks the MIT license and permits the
+reviewed Python package, documentation, examples, tests and benchmark
+scripts, with private recordings, experiment outputs, dependency wheels
+and independent evaluation inputs outside both distributions.

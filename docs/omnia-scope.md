@@ -1,11 +1,11 @@
-# Omnia 0.2.0 — proposed release scope
+# Omnia 0.2.0 — release scope
 
 [← Roadmap](roadmap.md) · [Descriptor research design](omnia-descriptors.md) · [API](omnia-api.md)
 
-**Release the current functional scope once its existing
-validation gates are met.** Keep the current attack detector. No candidate
-descriptor in this proposal is required to ship 0.2.0. Release approval and versioning
-remain separate decisions.
+**The functional scope for 0.2.0 is frozen.** The existing attack detector
+passed the [independent synthetic evaluation](omnia-independent-result.md).
+The candidate descriptors below remain future research. The
+[release checklist](release-0.2.0.md) tracks verification and approval.
 
 ## What users should be able to do
 
@@ -60,28 +60,27 @@ semantics before comparing alternatives. Neither is needed to deliver the
 current capability. Reserve source separation, noise removal, labeling,
 perceptual judgments and application decisions for separate work.
 
-## What remains before a release decision
+## Release evidence and remaining decisions
 
-1. Review the [existing validation plan](omnia.md#validation-design) against
-   the [development report](omnia-validation.md). Keep the original negative
+1. The [validation plan](omnia.md#validation-design) and
+   [development report](omnia-validation.md) establish the measurement scope.
+   Keep the original negative
    controls and the later low-frequency stress tests visible separately.
    The original controls cannot establish general immunity to periodic
    fluctuations. If the declared target population changes, revise the
    protocol explicitly before evaluation.
-2. Document interpretation limits for periodic power fluctuations, low-level
+2. The [API](omnia-api.md#interpret-attacks) documents interpretation limits for periodic power fluctuations, low-level
    relative rises, near-peak suppression, startup and ending behavior. See
    the [technical review and listening deferral](omnia-validation.md#exploratory-review-of-25-recordings).
    An occupied room is a real mixture. Do not label it as silence or infer
    source identity from an attack. Keep recordings and derivatives local.
-3. Freeze the current implementation, defaults, input manifest, matching
-   rules and gates before a separately authorized independent evaluation.
-   Keep development material, earlier exploratory recordings and their
-   derivatives out of that set. If tuning resumes, reserve fresh data.
-4. Report failures as well as passes, including interoperability, bounded
-   memory, callback timing, clean package installation and Mono regression
-   checks. Review the [release checklist](release.md) for this version.
-   Unmet existing gates require investigation or an explicit scope review.
-   New descriptor research is not a substitute for those checks.
-
-This proposal changes no implementation, evaluation data, release metadata
-or workflow. It records no new empirical results.
+3. The authorized [independent evaluation](omnia-independent-result.md)
+   used the frozen defaults, input manifest, matching rules and gates.
+   It excluded development and exploratory recordings and derivatives.
+   The original independent population is [preserved](omnia-evidence.md)
+   and excluded from future development or tuning.
+4. The [release validation summary](validation-0.2.0.md) records runtime,
+   bounded-history, installation and regression checks alongside the
+   independent results and misses. The [0.2.0 checklist](release-0.2.0.md)
+   tracks the remaining main-branch and publication approvals. Future
+   descriptor research remains separate.

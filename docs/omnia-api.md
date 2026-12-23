@@ -1,6 +1,6 @@
 # Omnia API
 
-[← README](../README.md#documentation) · [Runnable example](../examples/omnia.py) · [Development results](omnia-validation.md)
+[← README](../README.md#documentation) · [Runnable example](../examples/omnia.py) · [Independent synthetic evaluation](omnia-independent-result.md)
 
 [Core](api.md#input-and-clock) supplies the clock and resampler.
 [Mono](api.md#public-names-in-sonivestigiamono) follows a single dominant
@@ -19,7 +19,7 @@ weighting for its centroid and flux.
 
 Omnia requires Sonivestigia 0.2.0 or later. See
 [installation and upgrades](../README.md#installation). If the import
-fails, run `pip show sonivestigia` in the environment running your code
+fails, run `python -m pip show sonivestigia` in the environment running your code
 and check the version and installation path.
 
 ## What you control
@@ -59,6 +59,11 @@ The library leaves source separation and denoising to external tools.
 
 See [low-frequency controls](omnia-low-frequency.md) and
 [periodic mixtures](omnia-periodic.md) for examples and limits.
+
+The [independent synthetic evaluation](omnia-independent-result.md)
+passed the frozen attack and control criteria. The separate
+[25-recording exploratory review](omnia-validation.md#exploratory-review-of-25-recordings)
+characterizes behavior without annotated onset accuracy or listener agreement.
 
 ## Analyze a recording
 

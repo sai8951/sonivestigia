@@ -2,9 +2,12 @@
 
 [← Back to README · Documentation](https://github.com/sai8951/sonivestigia/blob/main/README.md#documentation)
 
-**Status** — Proposed experiments and release criteria. No release validation results
-have been collected yet. The numerical targets below are engineering decisions
-to review on development data before opening the held-out set.
+**Status** — Historical research and validation design for 0.2.0. The
+development studies informed the frozen protocol and the subsequent
+[independent synthetic evaluation](omnia-independent-result.md) passed.
+The criteria below retain their original design context. See the
+[release checklist](release-0.2.0.md) for the release decision and
+the deferred research items.
 
 [Omnia API](omnia-api.md) · [Development validation](omnia-validation.md) · [Low-frequency attack study](omnia-low-frequency.md) · [Periodic backgrounds and state changes](omnia-periodic.md)
 

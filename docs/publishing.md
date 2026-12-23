@@ -44,17 +44,18 @@ set -eu
 python3 -m venv build/tools
 . build/tools/bin/activate
 python -m pip install build twine
-out="$PWD/dist/v0.1.0"
+out="$PWD/dist/v0.2.0"
 test ! -e "$out"
 python -m build --outdir "$out"
 python scripts/check_release.py "$out"
 python -m twine check --strict "$out"/*
-(cd "$out" && shasum -a 256 *.whl *.tar.gz) > dist/v0.1.0.sha256
+(cd "$out" && shasum -a 256 *.whl *.tar.gz) > dist/v0.2.0.sha256
 python -m venv build/verify
 py="$PWD/build/verify/bin/python"
-"$py" -m pip install "$out"/sonivestigia-0.1.0-py3-none-any.whl pytest
+"$py" -m pip install "$out"/sonivestigia-0.2.0-py3-none-any.whl pytest
 "$py" -m pip check
 "$py" -I examples/mono.py
+"$py" -I examples/omnia.py
 "$py" -I -m pytest -q -c /dev/null tests
 "$py" -I benchmarks/accuracy.py sonivestigia
 ```
@@ -64,12 +65,12 @@ The following steps select the exact files for release.
 
 ## Prepare and review
 
-1. Confirm the six CI jobs passed on the intended main commit. In Actions →
+1. After authorized merge, confirm the six CI jobs passed on the intended main commit. In Actions →
    PyPI release → Run workflow, select `main` and `prepare`. Leave the two
    publish-only inputs blank. With GitHub CLI the equivalent is
    `gh workflow run publish.yml --ref main -f operation=prepare`.
 2. The job builds the wheel from the sdist once, checks both archives,
-   installs the wheel in a fresh environment and runs the example, tests
+   installs the wheel in a fresh environment and runs both examples, tests
    and accuracy profile. It checks both hashes again before artifact upload.
 3. Record the successful run ID, full SHA, individual SHA-256 values and
    **Approval checksum** from the summary. In a fresh checkout of that SHA
@@ -94,13 +95,13 @@ days. If unavailable, dispatch a new prepare run and review it again.
 
 ## Publish only after approval
 
-Create the approved tag (for example `v0.1.0`) at the exact reviewed commit
+After separate approval, create the approved tag (`v0.2.0`) at the exact reviewed commit
 and confirm its remote target. Manually dispatch on the **tag**, substituting
 the approved run ID and 64-character checksum. This command publishes to
 production PyPI. There is no dry-run flag for this operation.
 
 ```sh
-gh workflow run publish.yml --ref v0.1.0 -f operation=publish \
+gh workflow run publish.yml --ref v0.2.0 -f operation=publish \
   -f prepare_run=RUN_ID -f checksum=APPROVED_SHA256
 ```
 
@@ -112,7 +113,7 @@ No source checkout, package installation or rebuild occurs in this job.
 A skipped job is not evidence of publication. Check the publish step itself.
 
 Verify both SHA-256 values on PyPI, install the exact version in a fresh
-environment outside the checkout, run pip check and the example. Record
+environment outside the checkout, run pip check and both examples. Record
 the release link.
 If an upload partially succeeds, stop and inspect published files and hashes
 before deciding how to recover. Rerunning the publish job is disabled.

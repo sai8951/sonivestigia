@@ -40,5 +40,6 @@ jobs:
         run: |
           source "$RUNNER_TEMP/verify/bin/activate"
           python -I examples/mono.py
+          python -I examples/omnia.py
           python -I -m pytest -q -c /dev/null tests
           python -I benchmarks/accuracy.py sonivestigia

@@ -10,7 +10,9 @@ passed on 2026-12-23 and its original artifacts are
 [privately preserved](omnia-evidence.md). The [upgrade and clean-install
 rehearsal](upgrade-0.2.0.md) passed on both native pairs, and installation
 of the candidate wheel in Pyodide also passed.
-The remaining P1 requirements and publication remain open.
+The [pre-release validation summary](validation-0.2.0.md) records the
+remaining runtime and package verification. Main merge and publication
+require explicit approval.
 
 | Priority | Next decision | Completion evidence |
 | --- | --- | --- |
@@ -262,32 +264,35 @@ covers 780 clips in 20 seed groups, with pooled F1 0.999794, family recalls
 absolute error 3.628118 ms, and zero false positives over 40 minutes of
 negative controls. All frozen inclusive gates passed. The result uses
 the fixed native candidate and protocol; the physical preflight passed.
-The upgrade and clean-install rehearsal passed subsequently. The remaining
-P1 runtime, performance and packaging reviews remain required. Publication
+The [installed-wheel runtime and performance review](validation-0.2.0.md#installed-wheel-runtime-checks)
+and upgrade and clean-install rehearsal passed subsequently. Publication
 is on hold.
 
 ### Candidate and artifact checklist
 
-- [ ] Prepare 0.2.0 release notes, compatibility notes and validation
-  report. Recheck the 0.2.0 versions in pyproject.toml and CITATION.cff. Replace branch
-  URLs and development-only installation text in the README and Omnia
-  guide with stable release links and installation instructions at release
-  time. Check examples and links from the rendered PyPI description.
-- [ ] Use [publishing.md](publishing.md) with 0.2.0 paths and tag.
-  Its 0.1.0 examples and the [Phase 1 review](release.md) describe the
-  earlier release. Review licensing, notices, included benchmarks and
-  package contents. Build the wheel from the sdist, run the release
-  audit and strict Twine checks. Exclude private files and local results.
-- [ ] In the final release commit, update the [Phase 2 roadmap](roadmap.md)
-  through `Python package distribution` for verified 0.2.0 deliverables.
-  Check distribution with the reviewed release artifacts and link the
-  versioned package. Keep deferred Phase 2 research open. Verify the
-  rendered checkboxes and package link again after publication.
-- [ ] Confirm all six [CI jobs](../.github/workflows/ci.yml) on the exact
-  final main SHA, including Python 3.10 / NumPy 1.23.0. Both workflows
-  run pytest, the Mono example and Mono accuracy script. Also run the
-  Omnia example and confirm the Omnia validation results on the reviewed
-  package. Neither a green push nor a development benchmark publishes it.
+- [x] Prepare [0.2.0 release notes](../CHANGELOG.md), [compatibility notes](upgrade-0.2.0.md)
+  and [validation report](validation-0.2.0.md). Recheck the 0.2.0 versions
+  in pyproject.toml and CITATION.cff. README links target the intended
+  release tag; verify the rendered description and target tree before merge.
+- [x] Review [publishing.md](publishing.md), licensing, notices, included
+  benchmarks and package contents. Build the pre-merge wheel from the
+  sdist and audit both with strict Twine checks. Exclude private files,
+  evaluation archives and local results. Record exact local artifact
+  hashes with the private pre-release review.
+- [x] Update the [Phase 2 roadmap](roadmap.md) for verified local 0.2.0
+  deliverables and keep distribution unchecked until the approved files
+  are published. Deferred Phase 2 research remains open.
+
+Before merge approval, all six [CI jobs](../.github/workflows/ci.yml) must
+pass on the exact dev/v020 SHA, including Python 3.10 / NumPy 1.23.0.
+The CI workflow runs both examples, pytest and the Mono accuracy script
+on the installed wheel. The installed-wheel Omnia validation and runtime
+evidence is linked above. The authoritative outcome is the
+[Actions run for the candidate revision](https://github.com/sai8951/sonivestigia/actions/workflows/ci.yml?query=branch%3Adev%2Fv020).
+
+### After explicit main merge approval, before publication
+
+- [ ] Confirm all six CI jobs on the exact final main SHA.
 - [ ] Run manual prepare on main. Review the exact artifact, SHA, run ID,
   two file digests and approval checksum. Confirm the evaluated package
   code and configuration match the release candidate. Document any

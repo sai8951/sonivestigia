@@ -3,7 +3,8 @@
 [← Back to README · Documentation](https://github.com/sai8951/sonivestigia/blob/main/README.md#documentation)
 
 [Core and Mono 0.1.0](https://github.com/sai8951/sonivestigia/blob/main/docs/0.1.0.md) covers Phase 1.
-Omnia is in development. Poly is planned.
+Omnia's 0.2.0 scope is implemented and independently validated. Publication
+requires approval. Poly is planned.
 
 ## Phase 1 — Single-F0 Tracking
 
@@ -49,7 +50,7 @@ This research is outside the 0.2.0 release criteria.
 
 [0.2.0 release checklist and upgrade review](release-0.2.0.md)
 
-[Proposed 0.2.0 functional scope](omnia-scope.md) · [Future descriptor research](omnia-descriptors.md)
+[0.2.0 functional scope](omnia-scope.md) · [Future descriptor research](omnia-descriptors.md)
 
 [Public API and examples](omnia-api.md) · [Implementation checks](omnia-validation.md)
 
@@ -67,8 +68,10 @@ including environmental recordings. Applications decide which sounds matter.
 - [x] Batch and streaming analysis with selectable outputs
 - [x] [Development validation and benchmarking](omnia-validation.md) and [evaluation rehearsal](omnia-rehearsal.md)
 - [x] [Exploratory technical review of 25 recordings](omnia-validation.md#exploratory-review-of-25-recordings)
-- [ ] [Independent evaluation](omnia-evaluation.md) and [release verification](release-0.2.0.md)
-- [ ] [Python package distribution](https://pypi.org/project/sonivestigia/)
+- [x] [Independent synthetic evaluation](omnia-independent-result.md) and [evidence preservation](omnia-evidence.md)
+- [x] [Upgrade, clean-install and Pyodide wheel verification](upgrade-0.2.0.md)
+- [x] [Pre-merge release validation and local distribution verification](validation-0.2.0.md)
+- [ ] [Python package distribution](https://pypi.org/project/sonivestigia/0.2.0/) (pending authorized merge, final main verification and publication)
 
 ### Later Phase 2 research
 

@@ -50,7 +50,7 @@ def main(folder):
             require(z.read(name) == data, name)
 
     expected = {Path(f) for f in ("LICENSE", "CITATION.cff", "pyproject.toml",
-                                  "README.md", "MANIFEST.in")}
+                                  "README.md", "CHANGELOG.md", "MANIFEST.in")}
     expected.update(Path("src") / name for name in files)
     for pattern in ("docs/*.md", "examples/*.py", "tests/*.py", "benchmarks/*.py",
                     "benchmarks/*.sh", "benchmarks/*.mjs", "scripts/check_release.py"):

@@ -1,6 +1,11 @@
-# Sonivestigia API
+# Sonivestigia Core and Mono API
 
-[← Back to README · Documentation](https://github.com/sai8951/sonivestigia/blob/main/README.md#documentation)
+[← Back to README · Documentation](../README.md#documentation) · [Omnia API](omnia-api.md)
+
+Core and Mono retain the 0.1.0 interface in 0.2.0. Omnia is a separate
+module for mixture measurements. See the [0.2.0 upgrade review](upgrade-0.2.0.md)
+for installed-package compatibility and the [Omnia API](omnia-api.md)
+for its batch and streaming contracts.
 
 ## Input and clock
 

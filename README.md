@@ -15,15 +15,20 @@ with Pyodide.
 
 Requires Python 3.10+ and NumPy 1.23+. NumPy is the only runtime dependency.
 
-Install Sonivestigia in your virtual environment.
+Install the 0.2.0 package in your virtual environment when this version
+is available on PyPI.
 
 ```bash
-pip install sonivestigia
+python -m pip install sonivestigia==0.2.0
 ```
 
-Omnia requires version 0.2.0 or later. Check your installed version with
-`pip show sonivestigia`. To upgrade, run `pip install --upgrade sonivestigia`.
-Existing Core and Mono code works with 0.2.0 without changes.
+Omnia was introduced in 0.2.0. Check your installed version with
+`python -m pip show sonivestigia`. To upgrade when the version is
+available, run `python -m pip install --upgrade sonivestigia==0.2.0`.
+Existing Core and Mono code works with 0.2.0 without changes. The
+[upgrade and clean-install rehearsal](https://github.com/sai8951/sonivestigia/blob/v0.2.0/docs/upgrade-0.2.0.md)
+passed on the minimum supported and current native environments and
+verified the wheel in Pyodide.
 
 ## Quick start
 
@@ -83,45 +88,71 @@ An attack marks a relative rise in the mixture. A quiet sound, a steady
 low tone or two tones beating together can trigger one. A louder sound
 within about 46 ms can go undetected. Counting attacks
 cannot tell you how many sources played or when each sound ended.
-See [how to interpret attacks](https://github.com/sai8951/sonivestigia/blob/dev/v020/docs/omnia-api.md#interpret-attacks).
+See [how to interpret attacks](https://github.com/sai8951/sonivestigia/blob/v0.2.0/docs/omnia-api.md#interpret-attacks).
+
+## Validation
+
+Omnia 0.2.0 passed the frozen independent synthetic evaluation. It
+comprised 780 generated clips in 20 seed groups across three input rates,
+including 540 clips with 9,720 scheduled attacks and 240 control clips.
+
+| Independent synthetic measurement | Result |
+| --- | ---: |
+| Pooled F1 | 0.999794 |
+| Matched attacks | 9,716 / 9,720 |
+| Median absolute timing error | 3.628 ms |
+| False positives over 40 min of specified controls | 0 |
+
+The four missed attacks were noise bursts at +10 dB SNR. See the
+[independent report](https://github.com/sai8951/sonivestigia/blob/v0.2.0/docs/omnia-independent-result.md)
+for all conditions, limits and the frozen protocol.
+
+A separate [exploratory review of 25 real recordings](https://github.com/sai8951/sonivestigia/blob/v0.2.0/docs/omnia-validation.md#exploratory-review-of-25-recordings)
+examined the behavior of measurements and attacks in practical inputs,
+including startup and nearby sounds. No listener agreement or annotated
+recording accuracy was measured. The synthetic results above apply to
+their specified synthetic population. Low-frequency and periodic mixtures
+can produce substantially more detections.
 
 ## Documentation
 
 ### Usage
 
-- **Core** — [Input, frame clock and resampling](https://github.com/sai8951/sonivestigia/blob/main/docs/api.md#input-and-clock)
-- **Mono** — [API](https://github.com/sai8951/sonivestigia/blob/main/docs/api.md#public-names-in-sonivestigiamono) · [Streaming guide](https://github.com/sai8951/sonivestigia/blob/dev/v020/docs/streaming.md) · [Example](https://github.com/sai8951/sonivestigia/blob/main/examples/mono.py)
-- **Omnia** — [API](https://github.com/sai8951/sonivestigia/blob/dev/v020/docs/omnia-api.md) · [Streaming guide](https://github.com/sai8951/sonivestigia/blob/dev/v020/docs/omnia-api.md#stream-selected-measurements) · [Example](https://github.com/sai8951/sonivestigia/blob/dev/v020/examples/omnia.py)
+- **Core** — [Input, frame clock and resampling](https://github.com/sai8951/sonivestigia/blob/v0.2.0/docs/api.md#input-and-clock)
+- **Mono** — [API](https://github.com/sai8951/sonivestigia/blob/v0.2.0/docs/api.md#public-names-in-sonivestigiamono) · [Streaming guide](https://github.com/sai8951/sonivestigia/blob/v0.2.0/docs/streaming.md) · [Example](https://github.com/sai8951/sonivestigia/blob/v0.2.0/examples/mono.py)
+- **Omnia** — [API](https://github.com/sai8951/sonivestigia/blob/v0.2.0/docs/omnia-api.md) · [Streaming guide](https://github.com/sai8951/sonivestigia/blob/v0.2.0/docs/omnia-api.md#stream-selected-measurements) · [Example](https://github.com/sai8951/sonivestigia/blob/v0.2.0/examples/omnia.py)
 
 ### Project
 
-- [Project background and applications](https://github.com/sai8951/sonivestigia/blob/dev/v020/docs/project.md)
-- [Development roadmap](https://github.com/sai8951/sonivestigia/blob/dev/v020/docs/roadmap.md)
-- [Related research](https://github.com/sai8951/sonivestigia/blob/main/docs/research.md)
-- [Foundational references and third-party notices](https://github.com/sai8951/sonivestigia/blob/main/docs/provenance.md)
+- [Project background and applications](https://github.com/sai8951/sonivestigia/blob/v0.2.0/docs/project.md)
+- [Development roadmap](https://github.com/sai8951/sonivestigia/blob/v0.2.0/docs/roadmap.md)
+- [Related research](https://github.com/sai8951/sonivestigia/blob/v0.2.0/docs/research.md)
+- [Foundational references and third-party notices](https://github.com/sai8951/sonivestigia/blob/v0.2.0/docs/provenance.md)
 
 ### Validation
 
-- **Core and Mono** — [Phase 1 validation plan and benchmark methods](https://github.com/sai8951/sonivestigia/blob/dev/v020/docs/phase1.md)
-- [Validation results for 0.1.0](https://github.com/sai8951/sonivestigia/blob/main/docs/validation-0.1.0.md)
-- **Omnia** — [Development results](https://github.com/sai8951/sonivestigia/blob/dev/v020/docs/omnia-validation.md) and [streaming measurements](https://github.com/sai8951/sonivestigia/blob/dev/v020/docs/omnia-stream.md)
-- [Independent evaluation protocol and pass criteria](https://github.com/sai8951/sonivestigia/blob/dev/v020/docs/omnia-evaluation.md) · [Blank report](https://github.com/sai8951/sonivestigia/blob/dev/v020/docs/omnia-report.md) · [Development rehearsal](https://github.com/sai8951/sonivestigia/blob/dev/v020/docs/omnia-rehearsal.md)
-- [Window comparison](https://github.com/sai8951/sonivestigia/blob/dev/v020/docs/omnia-windows.md), [low-frequency limits](https://github.com/sai8951/sonivestigia/blob/dev/v020/docs/omnia-low-frequency.md) and [periodic mixtures](https://github.com/sai8951/sonivestigia/blob/dev/v020/docs/omnia-periodic.md)
+- **Core and Mono** — [Phase 1 validation plan and benchmark methods](https://github.com/sai8951/sonivestigia/blob/v0.2.0/docs/phase1.md)
+- [Validation results for 0.1.0](https://github.com/sai8951/sonivestigia/blob/v0.2.0/docs/validation-0.1.0.md)
+- **Omnia** — [Release validation](https://github.com/sai8951/sonivestigia/blob/v0.2.0/docs/validation-0.2.0.md), [development results](https://github.com/sai8951/sonivestigia/blob/v0.2.0/docs/omnia-validation.md) and [streaming measurements](https://github.com/sai8951/sonivestigia/blob/v0.2.0/docs/omnia-stream.md)
+- [Independent evaluation results](https://github.com/sai8951/sonivestigia/blob/v0.2.0/docs/omnia-independent-result.md) · [Frozen protocol](https://github.com/sai8951/sonivestigia/blob/v0.2.0/docs/omnia-evaluation.md) · [Blank report](https://github.com/sai8951/sonivestigia/blob/v0.2.0/docs/omnia-report.md) · [Development rehearsal](https://github.com/sai8951/sonivestigia/blob/v0.2.0/docs/omnia-rehearsal.md) · [Execution record](https://github.com/sai8951/sonivestigia/blob/v0.2.0/docs/omnia-run.md) · [Evidence preservation](https://github.com/sai8951/sonivestigia/blob/v0.2.0/docs/omnia-evidence.md) · [Source separation review](https://github.com/sai8951/sonivestigia/blob/v0.2.0/docs/omnia-separation.md)
+- [Window comparison](https://github.com/sai8951/sonivestigia/blob/v0.2.0/docs/omnia-windows.md), [low-frequency limits](https://github.com/sai8951/sonivestigia/blob/v0.2.0/docs/omnia-low-frequency.md) and [periodic mixtures](https://github.com/sai8951/sonivestigia/blob/v0.2.0/docs/omnia-periodic.md)
 
 ### Development & Releases
 
-- **Core and Mono** — [Release notes and limitations for 0.1.0](https://github.com/sai8951/sonivestigia/blob/main/docs/0.1.0.md)
-- [0.1.0 release checklist](https://github.com/sai8951/sonivestigia/blob/main/docs/release.md)
-- **Core, Mono and Omnia** — [0.2.0 release checklist and upgrade notes](https://github.com/sai8951/sonivestigia/blob/dev/v020/docs/release-0.2.0.md) and [functional scope](https://github.com/sai8951/sonivestigia/blob/dev/v020/docs/omnia-scope.md)
-- [Omnia research plan](https://github.com/sai8951/sonivestigia/blob/dev/v020/docs/omnia.md) and [future measurements](https://github.com/sai8951/sonivestigia/blob/dev/v020/docs/omnia-descriptors.md)
-- [Publishing to PyPI](https://github.com/sai8951/sonivestigia/blob/main/docs/publishing.md)
+- [Changelog](https://github.com/sai8951/sonivestigia/blob/v0.2.0/CHANGELOG.md)
+
+- **Core and Mono** — [Release notes and limitations for 0.1.0](https://github.com/sai8951/sonivestigia/blob/v0.2.0/docs/0.1.0.md)
+- [0.1.0 release checklist](https://github.com/sai8951/sonivestigia/blob/v0.2.0/docs/release.md)
+- **Core, Mono and Omnia** — [0.2.0 release checklist](https://github.com/sai8951/sonivestigia/blob/v0.2.0/docs/release-0.2.0.md), [upgrade review](https://github.com/sai8951/sonivestigia/blob/v0.2.0/docs/upgrade-0.2.0.md) and [functional scope](https://github.com/sai8951/sonivestigia/blob/v0.2.0/docs/omnia-scope.md)
+- [Omnia research plan](https://github.com/sai8951/sonivestigia/blob/v0.2.0/docs/omnia.md) and [future measurements](https://github.com/sai8951/sonivestigia/blob/v0.2.0/docs/omnia-descriptors.md)
+- [Publishing to PyPI](https://github.com/sai8951/sonivestigia/blob/v0.2.0/docs/publishing.md)
 
 ## Citation
 
 For research use, cite Sayaka Iwano, *Sonivestigia* (software), the version
 used and the [source repository](https://github.com/sai8951/sonivestigia).
-For development builds include the exact commit. See [CITATION.cff](https://github.com/sai8951/sonivestigia/blob/main/CITATION.cff).
+For development builds include the exact commit. See [CITATION.cff](https://github.com/sai8951/sonivestigia/blob/v0.2.0/CITATION.cff).
 
 ## License
 
-Released under the [MIT License](https://github.com/sai8951/sonivestigia/blob/main/LICENSE).
+Released under the [MIT License](https://github.com/sai8951/sonivestigia/blob/v0.2.0/LICENSE).
