@@ -130,8 +130,9 @@ browser runtime needs the new wheel only to use the new release.
   from a new user's perspective. Cover input preparation, module choice,
   [low frequencies](omnia-low-frequency.md), [beating](omnia-periodic.md)
   and the limits of attack counts and timestamps.
-- [ ] Obtain feedback from a first-time reader on the rendered description.
-  The walkthrough below verifies the instructions without a user study.
+- [x] Maintainer waived the optional first-time reader feedback for 0.2.0
+  on 2026-12-23. The walkthrough below verifies the instructions without
+  a user study.
 - [x] Complete the [technical review of 25 exploratory recordings](omnia-validation.md#exploratory-review-of-25-recordings).
   Water droplets and flowing water replace rain for this review. No
   generalization to natural rain or perceived events is claimed.
@@ -140,7 +141,8 @@ browser runtime needs the new wheel only to use the new release.
   The [two-listener study](omnia.md#listener-agreement-in-future-research)
   remains unperformed. Limit accuracy claims to evaluated synthetic
   conditions. Exclude all recordings and derivatives from tuning and
-  independent evaluation. The source audit and run approval remain open.
+  independent evaluation. The [source audit](omnia-separation.md) covers
+  the available evidence. Prior-run attestation and run approval remain open.
 
 ### First-use walkthrough
 
@@ -190,12 +192,19 @@ from source with the revised README and Omnia guide.
   Preserve the seed-dependent frequency and phase shift. Record the
   full population, rounding, edge policy, grouping, scoring and verdicts.
   Candidate review and authorization remain open.
-- [ ] Reserve seeds 100–119 per condition. Exclude seeds 0–19, stress
-  probes, all earlier recordings and variants of development sources.
-  Verify separation by source/session and manifest, not filenames alone.
-  No reserved input was read or generated for this review.
+- [x] Reserve seeds 100–119 per condition and [review known source/session
+  lineage, prior logs and the development manifest](omnia-separation.md).
+  Exclude seeds 0–19, stress probes, all earlier recordings and variants
+  of development sources. The retained manifest has 780 distinct PCM
+  hashes across 20 development groups. No reserved input was read or
+  generated for this review.
+- [ ] Record maintainer confirmation of any additional sources or external
+  prior runs and attach the reviewed exclusion inventory to the dated run
+  record.
 - [ ] Obtain explicit approval for the independent run. Generate and
-  hash the frozen inputs only at that stage. Record results once, including
+  hash the frozen inputs only at that stage. Before scoring, compare the
+  new manifest with the reviewed inventory and retained development hashes.
+  Stop on overlap. Record results once, including
   failures. No tuning on those results. If tuning resumes, retire that
   split and reserve fresh independent data. Document any rerun and cause.
 
