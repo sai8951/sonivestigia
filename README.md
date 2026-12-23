@@ -96,6 +96,7 @@ tell you when a sound ended.
 - **Core and Mono** — [Phase 1 validation plan and benchmark methods](https://github.com/sai8951/sonivestigia/blob/main/docs/phase1.md)
 - [Validation results for 0.1.0](https://github.com/sai8951/sonivestigia/blob/main/docs/validation-0.1.0.md)
 - **Omnia** — [Development results](https://github.com/sai8951/sonivestigia/blob/dev/v020/docs/omnia-validation.md) and [streaming measurements](https://github.com/sai8951/sonivestigia/blob/dev/v020/docs/omnia-stream.md)
+- [Independent evaluation protocol and pass criteria](https://github.com/sai8951/sonivestigia/blob/dev/v020/docs/omnia-evaluation.md)
 - [Window comparison](https://github.com/sai8951/sonivestigia/blob/dev/v020/docs/omnia-windows.md), [low-frequency limits](https://github.com/sai8951/sonivestigia/blob/dev/v020/docs/omnia-low-frequency.md) and [periodic mixtures](https://github.com/sai8951/sonivestigia/blob/dev/v020/docs/omnia-periodic.md)
 
 ### Development & Releases

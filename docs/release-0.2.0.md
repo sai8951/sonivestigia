@@ -148,12 +148,10 @@ browser runtime needs the new wheel only to use the new release.
   The current windows benchmark loops over development seeds. An
   evaluation runner for the frozen public API still needs review. Do not
   invoke parameter search or regenerate development tables as evidence.
-- [ ] Resolve generator details before opening the split. In
-  [windows.py](../benchmarks/windows.py) the seed also affects the
-  control tone frequency and phase. Decide whether to preserve that
-  shift or index the same frequency grid independently of random draws.
-  Record the choice, numerical rounding, edge policy and the grouping of
-  shared backgrounds across SNR, gain and rate variants.
+- [x] Fix the [independent evaluation protocol](omnia-evaluation.md).
+  Preserve the seed-dependent frequency and phase shift. Record the
+  full population, rounding, edge policy, grouping, scoring and verdicts.
+  Runner review and authorization remain open.
 - [ ] Reserve seeds 100–119 per condition. Exclude seeds 0–19, stress
   probes, all earlier recordings and variants of development sources.
   Verify separation by source/session and manifest, not filenames alone.
@@ -166,7 +164,8 @@ browser runtime needs the new wheel only to use the new release.
 ## P1 · release decision on the frozen candidate
 
 Use the [measurement and detection plan](omnia.md#validation-design).
-The following proposed gates must be fixed before the independent run.
+The [independent protocol](omnia-evaluation.md) fixes attack and control gates.
+The other rows are separate release requirements.
 Report sample counts, rate, family, SNR, signed timing bias, absolute
 median and p95, precision, recall, F1 and false alarms per minute.
 Preserve per-condition failures even when pooled results pass.
@@ -200,6 +199,11 @@ and record the reason. Do not change a threshold after seeing the result.
   earlier release. Review licensing, notices, included benchmarks and
   package contents. Build the wheel from the sdist, run the release
   audit and strict Twine checks. Exclude private files and local results.
+- [ ] In the final release commit, update the [Phase 2 roadmap](roadmap.md)
+  through `Python package distribution` for verified 0.2.0 deliverables.
+  Check distribution with the reviewed release artifacts and link the
+  versioned package. Keep deferred Phase 2 research open. Verify the
+  rendered checkboxes and package link again after publication.
 - [ ] Confirm all six [CI jobs](../.github/workflows/ci.yml) on the exact
   final main SHA, including Python 3.10 / NumPy 1.23.0. Both workflows
   run pytest, the Mono example and Mono accuracy script. Also run the
