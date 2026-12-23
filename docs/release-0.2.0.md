@@ -144,16 +144,17 @@ browser runtime needs the new wheel only to use the new release.
 
 - [x] Implement the [development runner](../benchmarks/omnia_evaluate.py) and
   [reproduce the development results](omnia-rehearsal.md) on seeds 0–19.
-- [ ] Freeze and review generator code, scoring code, candidate identity,
-  manifest schema, environment, per-family targets, exclusions and
-  reporting template. Use only development fixtures to test the runner.
-  The current windows benchmark loops over development seeds. An
-  evaluation runner for the frozen public API still needs review. Do not
-  invoke parameter search or regenerate development tables as evidence.
+- [x] [Review the development scorer and entry conditions](omnia-rehearsal.md#p0-runner-review-and-entry-decision).
+  Independent evaluation remains on hold.
+- [ ] Reject inconsistent manifests and predictions, retain failure evidence
+  and repeat the clean rehearsal and six malformed-record probes.
+- [ ] Freeze generator, scorer, candidate wheel, environment, manifest schema,
+  exclusions and reporting template. Review the independent configuration
+  using development fixtures only. Keep parameter search disabled.
 - [x] Fix the [independent evaluation protocol](omnia-evaluation.md).
   Preserve the seed-dependent frequency and phase shift. Record the
   full population, rounding, edge policy, grouping, scoring and verdicts.
-  Runner review and authorization remain open.
+  Candidate review and authorization remain open.
 - [ ] Reserve seeds 100–119 per condition. Exclude seeds 0–19, stress
   probes, all earlier recordings and variants of development sources.
   Verify separation by source/session and manifest, not filenames alone.

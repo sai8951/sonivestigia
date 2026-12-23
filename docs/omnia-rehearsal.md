@@ -81,3 +81,96 @@ split configuration, freeze the installed candidate and environment,
 audit source overlap, resolve the listening review and complete every
 [entry condition](omnia-evaluation.md#p0--permission-to-start).
 This rehearsal supplies no independent release verdict.
+
+## P0 runner review and entry decision
+
+**Hold independent evaluation.** Review date 2026-12-23 UTC.
+The reviewed source was [0e30216](https://github.com/sai8951/sonivestigia/commit/0e3021669b6646dbb41d6177515f1c139c14b858).
+The development scores are reproducible. A release candidate, verified
+run record and permission to open the split are still outstanding.
+No reserved inputs or private recordings were accessed or generated.
+
+### Scoring review
+
+Repeated the commands above on the same native environment in a new
+temporary directory. All 129 tests passed. The complete report was
+byte-identical to the previous run, including the manifest and prediction
+digests. Recomputed both file hashes and compared all 780 manifest rows
+with their prediction records.
+
+A separate calculation enumerated eligible predictions for each original
+sample s at rate r using 40 × |256kr − 22050s| ≤ 22050r for frame k.
+It sorted by distance, frame and index, computed rational time differences
+and checked that each selected prediction was consumed only once.
+The minimum reference spacing of 250 ms exceeds the 50 ms matching
+interval, so no two references compete. This argument applies only to
+isolated events. The 7,056,000 Hz integer clock represents every sample
+and frame exactly at the three specified rates.
+
+- All matched indices, signed errors, misses and extras agreed. Recounting
+  references and predictions reproduced 9,718 TP, six FP, two FN and
+  two control detections in 2,400 seconds.
+- Cross-checked 27 positive and 12 control cells, three family and four
+  control summaries and both pooled results. Ratios agreed and timing
+  differences were below 1e−10 ms using Python statistics with inclusive
+  quantiles. Gate comparisons include equality. No matches gives invalid.
+- The generator preserves original starts and RNG order. Generation and
+  validation both restrict the grid to development seeds. The public API
+  receives the original rate and all outputs with no parameter search.
+  The development CLI has no independent mode.
+
+### Record integrity findings
+
+In six separate in-memory copies of the valid development rows, changed
+only the first row and called the runner's report function directly.
+Every case still returned pass. No files were altered.
+
+| Single change | Why it passed | Required check before independent use |
+| --- | --- | --- |
+| Set group to −1 | Grid validation reads the key only | Bind group to seed across all rates and conditions |
+| Replace dtype, generator digest or PCM digest with an invalid string (three trials) | The validator checks PCM digest uniqueness but trusts metadata | Verify dtype, pinned generator digest, hash format and equality with the frozen manifest and PCM |
+| Empty the frame list while retaining matches | Aggregation trusts stored pairs | Verify integer frame bounds and recompute matches from original frames and references |
+| Empty the pair list while retaining predictions and misses | TP is counted from pairs alone | Enforce TP + FN = reference count and TP + FP = prediction count per clip, with unique complete index partitions |
+
+The normal CLI constructs rows internally, checks the spool against the
+PCM digest and never imports an external score file. These probes expose
+a gap in validation of inconsistent records. They do not demonstrate
+incorrect detection on the recorded rehearsal. Before opening the split,
+add regression cases for all six changes, require invalid or an explicit
+abort, and reproduce the clean development results. Include cross-checks
+against the saved manifest before accepting a verdict. A failed run must
+retain its error log and partial progress. The current temporary spool
+disappears on exit and predictions are saved only after the full loop.
+
+### Additional development measurements
+
+One-off NumPy probes on the source checkout supplemented the regression
+suite. Preserve these checks in the candidate test record when rerunning.
+They are outside the attack-score denominators.
+
+| Probe | Result |
+| --- | --- |
+| Silence (one and 2,048 samples), constant 1e−7 input (2,048 samples) | Expected counts and inactive masks, zero attacks |
+| 4,096-sample tones at bins 3, 8, 16, 33, 70, 140, 280 and 440 of a 1,024-point transform | Correct dominant band and centroid within one bin on interior frames |
+| Eight-second linear chirp, 30 to 10,750 Hz at 22,050 Hz | Band sum matched level squared throughout. Direct complex DFT band sums agreed at frames 0, 2, 100, 300, 600 and the final frame, including padding (rtol 1e−6, atol 1e−12). Weighted mean square agreed within 1e−6 relative. |
+| Chirp gains 0.5 and 2 | Level and power scaling within 1e−5 relative. Shares and change agreed within 1e−5 absolute. |
+| Equal RMS 750 and 3,000 Hz tones and seed 7 white noise | Ordered median centroids and higher median noise flatness |
+| 750 Hz carrier with 50% sinusoidal modulation at 4 Hz over eight seconds | Strongest non-DC interior level peak 4.018 Hz, dominant band stable |
+
+### Entry checklist status
+
+| Protocol requirement | Review outcome and remaining evidence |
+| --- | --- |
+| Candidate and environment | Open. Source identity and native versions are known. Metadata is still 0.1.0. Freeze the installed candidate wheel, hardware, lockfile, RNG, command, reviewer and empty report before evaluation. |
+| Core and Mono | Source unchanged from v0.1.0, existing regressions green. Keep the installed upgrade rehearsal in P1. |
+| Omnia contract and development checks | Source confirms 22,050 Hz, hop 256, windows 1,024 and 512, 43-hop history, strict score > 5, one-hop lookahead and four suppressed hops. Selection, invalid input, masks and native partition tests passed. Repeat on the pinned candidate and reconcile [runtime evidence](omnia-validation.md) before sign-off. |
+| Runner | Scoring review complete on development inputs. Record integrity, failure logging and review of a separate approved configuration remain open. Preserve the development-only default. |
+| Separation | Tracked calls to windows.fixtures in windows, omnia_low, omnia_stream and omnia_evaluate use 0–19. Earlier reports reserve 100–119. Repository evidence cannot certify external run history. Obtain a source/session inventory and prior-run attestation before opening. Compare hashes only after authorization. |
+| Listening and claims | Open. Document coverage, permissions and listener agreement or obtain an explicit synthetic-only deferral. The earlier eight exploratory recordings cannot substitute. Complete the first-reader review of the rendered description and limitations. |
+| Authorization | Closed. Obtain explicit permission tied to the reviewed candidate and protocol after resolving the above. No release decision follows from this review. |
+
+Reviewed SHA-256 values for change detection:
+
+- windows.py — `0c91423a7b654fd4ee6f333f0118d0754a93373dda101ec62343ddc46c57028b`
+- omnia_evaluate.py — `850f511753b0bf426cef0ef742468b193fc9c9365aa64e7966a61f7cff2fab1b`
+- omnia-evaluation.md — `b3b4e43ca1cc953b4375d149aa6df79935e4e2cafa67ffcc8f8b9440ff7bf523`
