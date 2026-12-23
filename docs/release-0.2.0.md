@@ -2,11 +2,10 @@
 
 [← README](../README.md#documentation) · [Functional scope](omnia-scope.md) · [Omnia API](omnia-api.md)
 
-**Status — hold publication.** This is a development review at
+**Status — hold publication.** The [native evaluation candidate](#native-evaluation-candidate)
+is frozen at 0.2.0. The original compatibility review used
 [7e4be59](https://github.com/sai8951/sonivestigia/commit/7e4be59ece5ca952c7cfd0a99f3ab21c04251546).
-The current scope is sufficient. Keep the existing attack decision.
-Version metadata still reads 0.1.0. No final candidate, independent
-evaluation or production upgrade test is claimed here.
+Independent evaluation, upgrade rehearsal and publication remain open.
 
 | Priority | Next decision | Completion evidence |
 | --- | --- | --- |
@@ -102,7 +101,7 @@ browser runtime needs the new wheel only to use the new release.
   a subset. Unrequested fields are None. Frames carry first, count and
   sample_rate. time_s and attack_times_s are computed properties. This
   inventory describes the interface. Release scope is defined by behavior.
-- [ ] Freeze the source revision and defaults. Record the 22,050 Hz clock,
+- [x] Freeze the source revision and defaults. Confirm the 22,050 Hz clock,
   256-sample hop, 1,024-sample spectrum, 512-sample rise window, 43-hop
   history, strict score > 5, one-hop lookahead and four suppressed hops.
   Recheck all-versus-selected results, invalid inputs and missing values.
@@ -149,8 +148,9 @@ browser runtime needs the new wheel only to use the new release.
 - [x] [Reject inconsistent manifests and predictions](omnia-rehearsal.md#integrity-retest),
   retain failure evidence and repeat the clean rehearsal, six malformed-record
   probes and isolated failures of each scoring criterion.
-- [ ] Freeze generator, scorer, candidate wheel, environment, manifest schema,
-  exclusions and reporting template. Review the independent configuration
+- [x] Freeze the [candidate wheel and native environment](#native-evaluation-candidate),
+  generator and development scorer. Verify the installed package.
+- [ ] Finalize the independent manifest schema, exclusions and reporting template. Review the independent configuration
   using development fixtures only. Keep parameter search disabled.
 - [x] Fix the [independent evaluation protocol](omnia-evaluation.md).
   Preserve the seed-dependent frequency and phase shift. Record the
@@ -194,7 +194,7 @@ and record the reason. Do not change a threshold after seeing the result.
 ### Candidate and artifact checklist
 
 - [ ] Prepare 0.2.0 release notes, compatibility notes and validation
-  report. Update pyproject.toml and CITATION.cff together. Replace branch
+  report. Recheck the 0.2.0 versions in pyproject.toml and CITATION.cff. Replace branch
   URLs and development-only installation text in the README and Omnia
   guide with stable release links and installation instructions at release
   time. Check examples and links from the rendered PyPI description.
@@ -233,3 +233,88 @@ offsets](omnia-descriptors.md) are future work. Their implementation,
 comparative experiments and API choices have no place on the critical
 path for 0.2.0. A reproducible defect in the current contract still needs
 triage before release.
+
+## Native evaluation candidate
+
+The P0 snapshot is [43b20e115b41a9822d1c59888b3faff8241d284f](https://github.com/sai8951/sonivestigia/commit/43b20e115b41a9822d1c59888b3faff8241d284f).
+Only pyproject.toml and CITATION.cff changed from 55a0d5a. Both identify
+0.2.0. Use the exact wheel digest below for evaluation. A version number
+alone cannot distinguish this local build from a future published build.
+
+### Artifact record
+
+Local files are under the ignored directory `dist/p0-020/`. Preserve the
+original artifacts and logs. The [pip lock](p0-0.2.0-macos-arm64.lock) is
+tracked alongside this record on GitHub, outside the candidate archives.
+
+| File | SHA-256 |
+| --- | --- |
+| artifacts/sonivestigia-0.2.0-py3-none-any.whl | `ae31c59c7a652fff7acfc5429fac6897b5fc5a3001d3af627ee0295567ff8daf` |
+| artifacts/sonivestigia-0.2.0.tar.gz | `28ac1e646944ccecf068128ef36da89df60231ffc805452f12d7d620758ab37e` |
+| p0-0.2.0-macos-arm64.lock | `fafdc25b1baa303a1e004f1203c77d6217b33d3ce4a7e081bdfe9b6a75508576` |
+| benchmarks/windows.py | `0c91423a7b654fd4ee6f333f0118d0754a93373dda101ec62343ddc46c57028b` |
+| benchmarks/omnia_evaluate.py | `4b0f6ffce183380e9f80a4273fb57b0b7468b695266015602123fc04291e28dd` |
+| docs/omnia-evaluation.md | `b3b4e43ca1cc953b4375d149aa6df79935e4e2cafa67ffcc8f8b9440ff7bf523` |
+| development/report.json | `e5843cae087fd9808502748ce199cabf02644c8488f54e36c1d5f496d5d68912` |
+
+Apple M4 Pro, macOS 27.2.1 arm64, conda-forge CPython 3.13.18
+(`python-3.13.18-h7ab1b9b_101_cp313.conda`, archive SHA-256
+`132c882d488b6db48d3e4221b82561c562e11be355bba4225000df6e2d0585ec`).
+Interpreter executable SHA-256 on this host was
+`a1252d269b1f3f2a60331194e5344ebb994a667afde0c29d3ad0da539717b9d4`.
+The lock pins eight pip wheels including NumPy 2.5.5 (default_rng PCG64),
+pytest 9.2.0, pip 26.3.1 and setuptools 84.2.1. It does not capture
+the OS or base interpreter libraries. These pins apply to this native
+evaluation only. The public runtime requirement remains NumPy ≥ 1.23.
+
+### Reproduction and results
+
+Built an sdist from a clean git archive of the pinned commit with
+setuptools.build_meta.build_sdist. Used build_wheel on the extracted
+sdist. A fresh extraction and second wheel build produced identical
+wheel bytes. Archive timestamps may vary on fresh sdist creation.
+The source audit passed against the pinned checkout. Compare digests
+before installation and stop on any mismatch.
+
+To repeat from the repository root with the archived files, use the
+specified Python as python3.13 and a new temporary environment.
+The deps directory contains the eight wheels downloaded with pip download
+using binary distributions only. It can be repopulated from the lock with
+`pip download --only-binary=:all: --require-hashes -r docs/p0-0.2.0-macos-arm64.lock -d dist/p0-020/deps`.
+
+```sh
+set -eu
+unset PYTHONPATH
+export PYTHONNOUSERSITE=1 PYTHONHASHSEED=0 SOURCE_DATE_EPOCH=1798005725
+export OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 OMP_NUM_THREADS=1
+D="$PWD/dist/p0-020"
+T=$(mktemp -d)
+P="$T/env/bin/python"
+shasum -a 256 "$D"/artifacts/* docs/p0-0.2.0-macos-arm64.lock
+python3.13 -m venv "$T/env"
+"$P" -m pip install --no-index --find-links "$D/deps" --require-hashes -r docs/p0-0.2.0-macos-arm64.lock
+"$P" -m pip install --no-index --no-deps "$D/artifacts/sonivestigia-0.2.0-py3-none-any.whl"
+"$P" -m pip check
+tar -xf "$D/artifacts/sonivestigia-0.2.0.tar.gz" -C "$T"
+cd "$T/sonivestigia-0.2.0"
+"$P" -c 'import sonivestigia, sys; assert sonivestigia.__file__.startswith(sys.prefix)'
+"$P" -I -m pytest -q -c /dev/null tests
+"$P" -I examples/mono.py
+"$P" -I examples/omnia.py
+"$P" -m benchmarks.omnia_evaluate "$T/development"
+```
+
+- Core and Mono remained unchanged. The installed wheel passed pip check,
+  both examples, all three README snippets and 147 tests. All tests also
+  passed from an external temporary directory without the src tree.
+- Omnia reproduced the [development rehearsal](omnia-rehearsal.md#integrity-retest)
+  on 780 clips. The input manifest and predictions matched both previous
+  digests. F1 was 0.999589, median absolute error 3.76 ms and the control
+  rate 0.05/min. This command only accepts development seeds 0–19.
+- No independent inputs were generated, opened or hashed. Review the
+  separate evaluation configuration and record its own digest before
+  authorization. Any changes to analysis, generator, scoring or environment
+  require a new reviewed snapshot and development checks. Compare final
+  release files against this snapshot and account for documentation and
+  metadata differences. The Pyodide wheel check, supported-version matrix,
+  upgrade rehearsal and final publication checks remain separate.
