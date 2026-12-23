@@ -124,6 +124,8 @@ browser runtime needs the new wheel only to use the new release.
   trigger. Loud sustained sounds may have no peaks. The first peak can
   suppress a stronger one within about 46 ms. Frame times may be early.
   The 23.22 ms right context is only one component of delivery delay.
+- [x] [Separate AAC decoding, left padding and initial score history](omnia-validation.md#first-attacks-in-21-exploratory-recordings)
+  on 21 exploratory clips. Keep early detections in the scoring population.
 - [ ] Review the actual README and package description with a first-time
   reader. Confirm that [low-frequency](omnia-low-frequency.md) and
   [periodic mixture](omnia-periodic.md) failures are visible. Changes in

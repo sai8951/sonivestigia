@@ -118,3 +118,123 @@ For each mode (public, dual, single), run both commands below with
 python benchmarks/omnia_stream.py public 2048 60 22050
 node benchmarks/wasm.mjs sonivestigia omnia_stream public 2048 60 22050
 ```
+
+## First attacks in 21 exploratory recordings
+
+**The first eight clips changed with AAC decoding. In the next thirteen,
+the decoded signal already rose near the start and the short score history
+favored the earliest peak.** No device model can be identified as the cause.
+Keep the detector unchanged and retain startup detections in evaluation.
+
+The [installed 0.2.0 candidate](release-0.2.0.md#native-evaluation-candidate)
+at 43b20e1 has the same src tree as the Sonus Pictus reference af952fc.
+This follow-up used only the two exploratory batches. No independent
+inputs or listener labels were used. Only aggregate observations are
+reported here. No media, identifiers or per-recording traces are included.
+
+### Decode the same packets in different ways
+
+All clips were 48 kHz AAC in M4A. Compare FFmpeg 9.1 decoding directly
+to mono float32 with Apple afconvert decoding to native-channel float32
+CAF followed by FFmpeg mono conversion. Also copy the AAC packets to
+ADTS without re-encoding, decode with FFmpeg, and compare PCM sample
+arrays. Use the same detector from the beginning of each resulting array.
+Frame numbers are zero-based relative to each decoded start. Changing
+the start also changes the time origin.
+
+| Observation | Earlier 8 | Later 13 |
+| --- | --- | --- |
+| Channels and ffprobe stream start | Mono, 0 ms | Stereo, 44 ms |
+| Metadata | Voice Memos iPad encoder string, no iTunSMPB | iTunSMPB present, no encoder string reported |
+| afinfo priming | 2,112 samples | 2,112 samples |
+| Direct FFmpeg length relative to afinfo valid frames | +2,112 samples | Exact |
+| Initial exact zeros after direct FFmpeg decoding | 1,024 in all eight | None |
+| First attack, direct FFmpeg | Frame 4 in all eight | Frame 1 in all thirteen |
+| First attack, Apple decode | Frame 1 × 1, 15 × 4, 16 × 3 | Frame 1 × 13 |
+| First attack, ADTS decode | Frame 4 × 8 | Frame 4 × 1, 6 × 11, 7 × 1 |
+| ADTS decode with first 2,112 samples removed | Frame 1 × 1, 15 × 4, 16 × 3 | Frame 1 × 13 |
+
+For all eight earlier clips, direct FFmpeg output equaled the complete
+ADTS decode sample for sample. For all thirteen later clips it equaled
+the ADTS decode starting at sample 2,112 for the valid duration. Apple
+decoding produced the valid length and a nonzero first sample in all
+21 cases. Matching first-frame distributions do not establish equality
+of Apple and FFmpeg sample values.
+
+The 1,024 exact zeros (21.33 ms) cover only part of the reported
+2,112-sample lead-in (44 ms). Frame 4 is centered at 46.44 ms. The
+[Apple AAC timing example](https://developer.apple.com/documentation/quicktime-file-format/the_timing_and_synchronization_problem)
+explains why a decoder may need to account for priming. The 2,112-sample
+cut here is a diagnostic tied to these files. Applying it again to
+already compensated PCM would remove valid input. Container timing,
+export path and channel count differ together. These observations cannot
+attribute the effect to a microphone, iPhone 17, MacBook or app version.
+
+### Separate window padding from score history
+
+Resample the direct FFmpeg input once with Core. Feeding the resulting
+22,050 Hz array back to Omnia reproduced the first attack in all clips.
+For a separate calculation, center 512-sample windows every 256 samples,
+weight squared samples by the normalized squared periodic Hann window
+and difference consecutive power levels in dB with a 1e−12 power floor.
+Set the initial rise to zero and keep only positive changes. The baseline
+replay matched the first 12 public rises and scores on all 21 clips
+(NumPy allclose with atol 1e−9 and default rtol). Apply the same strict
+score threshold above 5 and local peak rule. Suppression cannot affect
+the first accepted peak.
+
+Hold the resampled PCM and frame grid fixed. Change only the left 256
+missing samples of the short window, or only the history preceding rise
+zero. For the latter, prepend 43 zero rises or borrow rises from frames
+43–85 of the same clip, retaining the last 43 past values at each step.
+The borrowed history is an offline sensitivity probe using future data.
+It is unsuitable for a causal implementation.
+
+| Short window / initial history | Earlier 8 first hits | Later 13 first hits |
+| --- | --- | --- |
+| Zero padding / available past only (current) | 4 × 8 | 1 × 13 |
+| Reflection excluding the endpoint / available past only | 4 × 8 | 1 × 13 |
+| Zero padding / 43 zeros | 4 × 8 | 1 × 1, 2 × 8, 3 × 4 |
+| Zero padding / 43 borrowed rises | 4 × 8 | 1 × 1, 2 × 8, 3 × 4 |
+| Reflection / 43 zeros | 4 × 8 | 1 × 1, 2 × 8, 3 × 4 |
+
+In the later batch, reflection reduced frame 1 scores from 10.15–24.77
+to 7.14–21.76. All still qualified. Padding contributes to the rise
+but cannot alone explain those peaks. Frame 4 in the earlier batch has
+a full short window and its score was unchanged by reflection.
+
+The first rise is zero. At frame 1 the past is just [0], so the score
+equals the positive rise in dB on active input. At frame 2 the past is
+[0, r1]. Both its median and median absolute deviation equal r1/2.
+For example, in one later clip a 10.62 dB rise scored 10.62, while
+the next 28.0 dB rise scored about 4.3. This makes frame 1 a local
+peak. With a zero-filled history the second rise wins that comparison.
+The actual detector then suppresses four hops after the accepted peak.
+Changing the history would change which onset represents a cluster.
+
+### Controls and next recording test
+
+- Add 1,024 zero samples at 48 kHz before direct FFmpeg PCM. First hits
+  move to frames 5–6 in the earlier batch and 2–4 in the later batch.
+  Starting instead 0.5 s into each original clip leaves zero of eight at
+  frame 4 and two of thirteen at frame 1. These edits change waveform,
+  frame alignment and history together.
+- Simulate starting mid-sound with a one-second constant 0.1 signal and
+  0.1-amplitude 220 and 440 Hz cosines at 16 equally spaced phases each,
+  at both 22,050 and 48,000 Hz. None of 66 inputs triggered at frame 1.
+  Frame 1 scores ranged from 2.64 to 3.38. Other frequencies and live
+  speech may behave differently.
+- On each device compare recording during a sustained vowel with starting
+  the vowel two seconds after recording begins. Repeat each condition
+  three times. Keep distance, gain settings and export path fixed. Save
+  original files and note hardware, app, OS, channel mode and processing.
+  A continuously playing reference recorded simultaneously on both
+  devices controls vocal variation. Compare a lossless capture if
+  available and decode the same file both ways before blaming hardware.
+  A rise that survives compensation may still come from capture startup,
+  automatic gain, the source or the analysis boundary.
+
+No fixed frame should be discarded. An application that needs source
+onset timing should retain the decoded time origin and flag early peaks
+for interpretation. This study does not establish false-positive rates
+or complete the independent two-listener review.
