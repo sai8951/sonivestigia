@@ -6,8 +6,10 @@ import json
 import math
 from pathlib import Path
 import platform
+import re
 import statistics
 import tempfile
+import traceback
 
 import numpy as np
 
@@ -40,9 +42,19 @@ def validate(rows):
         raise ValueError('missing, unexpected or repeated condition')
     if len({row['sha256'] for row in rows}) != len(rows):
         raise ValueError('duplicate PCM')
+    generator = digest(Path(windows.__file__).read_bytes())
     for row in rows:
         seed, r, family, bed = row['key']
+        if (type(seed) is not int or type(r) is not int or
+                type(row['group']) is not int or row['group'] != seed):
+            raise ValueError('invalid source group or rate')
+        if row['dtype'] != '<f4' or row['generator'] != generator:
+            raise ValueError('unexpected dtype or generator')
+        if not re.fullmatch('[0-9a-f]{64}', row['sha256']):
+            raise ValueError('invalid PCM digest')
         starts = row['starts']
+        if type(row['samples']) is not int or any(type(s) is not int for s in starts):
+            raise ValueError('expected integer sample positions')
         if row['samples'] != 10*r or len(starts) != (0 if bed == 'negative' else 18):
             raise ValueError('invalid duration or reference count')
         if any(not (r <= 2*s <= 19*r) or s*22050 % (256*r) == 0 for s in starts):
@@ -118,8 +130,32 @@ def gates(pos, families, neg):
     return dict(status='pass' if all(checks.values()) else 'fail', checks=checks)
 
 
-def report(rows):
+def verify_records(rows, manifest_path, manifest_digest):
+    data = manifest_path.read_bytes()
+    if digest(data) != manifest_digest:
+        raise ValueError('manifest changed after generation')
+    manifest = json.loads(data)
+    validate(manifest)
     validate(rows)
+    frame_count = math.ceil(10 * 22050 / 256)
+    for row, source in zip(rows, manifest, strict=True):
+        if any(row[name] != value for name, value in source.items()):
+            raise ValueError('prediction metadata differs from manifest')
+        frames = row['frames']
+        if (not isinstance(frames, list) or
+                any(type(k) is not int or not 0 <= k < frame_count for k in frames) or
+                frames != sorted(frames)):
+            raise ValueError('invalid frame sequence')
+        # Reconstruct both index partitions, including tie breaks and signed errors.
+        expected = match(source['key'][1], source['starts'], frames)
+        for field, value in expected.items():
+            if json.dumps(row[field], sort_keys=True) != json.dumps(value, sort_keys=True):
+                raise ValueError(f"inconsistent {field} for {source['key']}")
+
+
+def report(rows, manifest_path, manifest_digest):
+    verify_records(rows, manifest_path, manifest_digest)
+
     def group(index, name):
         return summary([row for row in rows if row['key'][index] == name])
 
@@ -136,23 +172,35 @@ def report(rows):
 
 def run(directory):
     directory.mkdir()
-    with tempfile.TemporaryFile() as spool:
-        rows = generate(spool)
-        manifest = save(directory/'manifest.json', rows)
-        for row in rows:
-            pcm = spool.read(row['samples']*4)
-            if digest(pcm) != row['sha256']:
-                raise ValueError('PCM changed after manifest creation')
-            result = omnia.analyze(np.frombuffer(pcm, dtype='<f4'), row['key'][1])
-            row.update(match(row['key'][1], row['starts'], result.attack_frames.tolist()))
-    scores = report(rows)
-    scores.update(manifest=manifest, predictions=save(directory/'predictions.json', rows),
-                  ticks_per_second=CLOCK, python=platform.python_version(),
-                  numpy=np.__version__, platform=platform.platform(),
-                  runner=digest(Path(__file__).read_bytes()))
-    save(directory/'report.json', scores)
+    completed = []
+    try:
+        with tempfile.TemporaryFile() as spool:
+            rows = generate(spool)
+            manifest_path = directory/'manifest.json'
+            manifest = save(manifest_path, rows)
+            analyze_rows(rows, spool, completed)
+        scores = report(completed, manifest_path, manifest)
+        scores.update(manifest=manifest, predictions=save(directory/'predictions.json', completed),
+                      ticks_per_second=CLOCK, python=platform.python_version(),
+                      numpy=np.__version__, platform=platform.platform(),
+                      runner=digest(Path(__file__).read_bytes()))
+        save(directory/'report.json', scores)
+    except (Exception, KeyboardInterrupt):
+        (directory/'error.log').write_text(traceback.format_exc(), encoding='utf-8')
+        save(directory/'partial.json', completed)
+        raise
     print(json.dumps({k: v for k, v in scores.items() if k != 'cells'}, indent=2))
     return scores['decision']['status'] == 'pass'
+
+
+def analyze_rows(rows, spool, completed):
+    for row in rows:
+        pcm = spool.read(row['samples']*4)
+        if digest(pcm) != row['sha256']:
+            raise ValueError('PCM changed after manifest creation')
+        result = omnia.analyze(np.frombuffer(pcm, dtype='<f4'), row['key'][1])
+        row.update(match(row['key'][1], row['starts'], result.attack_frames.tolist()))
+        completed.append(row)
 
 
 if __name__ == '__main__':

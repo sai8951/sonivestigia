@@ -2,7 +2,9 @@
 
 [← README · Documentation](../README.md#documentation) · [Protocol](omnia-evaluation.md) · [Release checklist](release-0.2.0.md)
 
-**Development only.** The [runner](../benchmarks/omnia_evaluate.py)
+**Development only.** See the [integrity retest](#integrity-retest) for the current runner.
+
+The [runner](../benchmarks/omnia_evaluate.py)
 reproduced the [previous development results](omnia-validation.md)
 at their reported precision. The independent split remains closed.
 This run used the source checkout at f110105 with the benchmark changes
@@ -119,7 +121,7 @@ and frame exactly at the three specified rates.
   receives the original rate and all outputs with no parameter search.
   The development CLI has no independent mode.
 
-### Record integrity findings
+### Record integrity findings at 0e30216
 
 In six separate in-memory copies of the valid development rows, changed
 only the first row and called the runner's report function directly.
@@ -174,3 +176,58 @@ Reviewed SHA-256 values for change detection:
 - windows.py — `0c91423a7b654fd4ee6f333f0118d0754a93373dda101ec62343ddc46c57028b`
 - omnia_evaluate.py — `850f511753b0bf426cef0ef742468b193fc9c9365aa64e7966a61f7cff2fab1b`
 - omnia-evaluation.md — `b3b4e43ca1cc953b4375d149aa6df79935e4e2cafa67ffcc8f8b9440ff7bf523`
+
+## Integrity retest
+
+**Development checks passed. Independent evaluation remains closed.**
+This follow-up supersedes the record integrity finding for the current
+runner. The thresholds, detector and generator are unchanged.
+
+The original report function trusted stored matches and only checked
+part of the input metadata. A damaged record could therefore keep a
+passing score. The current function requires the pre-analysis manifest
+and its original digest. It verifies the saved bytes, grid, source groups,
+generator hash, dtype, PCM digest format and agreement with each manifest
+entry. The CLI also checks the actual PCM bytes before analysis. It checks
+integer frame bounds and ordering, then recomputes the matches, signed
+errors and both unmatched lists before aggregating. Repeated predictions
+remain eligible for duplicate penalties under the protocol.
+
+### Three distinct outcomes
+
+Repeated the full 780-clip development run with the commands above.
+On separate in-memory copies of those results, repeated the original six
+first-row edits and constructed low-scoring but internally consistent
+records by recomputing matches after changing predictions.
+
+| Probe | Observed outcome |
+| --- | --- |
+| Original development outputs | Pass. All 39 cells and all totals unchanged |
+| Wrong group, dtype, generator or PCM digest, each tested separately | Four rejected before scoring |
+| Remove frames or remove pairs while keeping the other fields | Two rejected before scoring |
+| Add five early detections per positive clip, replacing predictions before frame 26 | Fail on pooled F1 only |
+| Drop burst detections for development seeds 0–4 | Fail on burst recall only |
+| Predict one hop after the first frame at or after each start | Fail on median timing only |
+| Predict one attack in every control clip | Fail on control rate only (6/minute) |
+| Remove all detections and recompute all matches | Invalid because timing is undefined |
+
+The clean run reproduced 9,718 TP, six FP and two FN, F1 0.999589,
+median absolute error 3.76 ms and two control detections in 40 minutes.
+The manifest and prediction hashes matched the earlier rehearsal.
+Only the runner hash changed in report.json, to
+`4b0f6ffce183380e9f80a4273fb57b0b7468b695266015602123fc04291e28dd`.
+
+All 147 tests passed. The [regression tests](../tests/test_omnia_evaluate.py)
+use a validated metadata-only development grid to exercise the six edits,
+a plausible but incorrect hash, altered manifest bytes, invalid indices,
+unmatched lists, isolated gate failures, missing timing and interruption.
+A caught exception or keyboard interrupt during analysis writes error.log
+and partial.json with completed rows and propagates the error. An abrupt
+process kill or disk failure may prevent those writes.
+
+These checks establish internal consistency with a trusted run manifest.
+They cannot authenticate a replacement of both the data and the trusted
+digest, or prove that a self-consistent set of predictions came from a
+particular wheel. Candidate identity, artifact custody and the remaining
+[entry checks](release-0.2.0.md#independent-evaluation-entry-conditions)
+still require review.

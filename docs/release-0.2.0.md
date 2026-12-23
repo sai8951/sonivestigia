@@ -146,8 +146,9 @@ browser runtime needs the new wheel only to use the new release.
   [reproduce the development results](omnia-rehearsal.md) on seeds 0–19.
 - [x] [Review the development scorer and entry conditions](omnia-rehearsal.md#p0-runner-review-and-entry-decision).
   Independent evaluation remains on hold.
-- [ ] Reject inconsistent manifests and predictions, retain failure evidence
-  and repeat the clean rehearsal and six malformed-record probes.
+- [x] [Reject inconsistent manifests and predictions](omnia-rehearsal.md#integrity-retest),
+  retain failure evidence and repeat the clean rehearsal, six malformed-record
+  probes and isolated failures of each scoring criterion.
 - [ ] Freeze generator, scorer, candidate wheel, environment, manifest schema,
   exclusions and reporting template. Review the independent configuration
   using development fixtures only. Keep parameter search disabled.

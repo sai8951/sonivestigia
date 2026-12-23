@@ -55,3 +55,88 @@ def test_reject_incomplete_or_duplicate_grid(runner):
     for bad in (rows[:-1], rows[:-1] + rows[:1], rows + rows[:1]):
         with pytest.raises(ValueError, match='condition'):
             runner.validate(bad)
+
+
+@pytest.fixture
+def grid(runner, tmp_path):
+    """Small metadata-only records with one complete development condition grid."""
+    generator = runner.digest(Path(runner.windows.__file__).read_bytes())
+    rows = []
+    for seed in range(20):
+        for rate in runner.RATES:
+            for family in runner.FAMILIES + runner.CONTROLS:
+                for bed in (runner.BEDS if family in runner.FAMILIES else ('negative',)):
+                    starts = [] if bed == 'negative' else [rate*i//2+1 for i in range(1, 19)]
+                    starts = [s+1 if s*22050 % (rate*256) == 0 else s for s in starts]
+                    rows.append(dict(key=[seed, rate, family, bed], group=seed,
+                                     samples=10*rate, starts=starts, generator=generator,
+                                     dtype='<f4', sha256=f'{len(rows):064x}'))
+    path = tmp_path/'manifest.json'
+    checksum = runner.save(path, rows)
+    for row in rows:
+        rate = row['key'][1]
+        frames = [round(s*22050/(rate*256)) for s in row['starts']]
+        row.update(runner.match(rate, row['starts'], frames))
+    runner.verify_records(rows, path, checksum)
+    return rows, path, checksum
+
+
+@pytest.mark.parametrize('field,value', [
+    ('group', -1), ('dtype', 'bad'), ('generator', 'bad'), ('sha256', 'bad'),
+    ('frames', []), ('pairs', []),
+    ('sha256', 'f'*64), ('frames', [-1]), ('frames', [862]),
+    ('missed', [0]), ('extra', [0]),
+])
+def test_reject_corrupt_record(runner, grid, field, value):
+    grid[0][0][field] = value
+    with pytest.raises(ValueError):
+        runner.report(*grid)
+
+
+def test_reject_rewritten_manifest(runner, grid):
+    grid[1].write_bytes(grid[1].read_bytes() + b' ')
+    with pytest.raises(ValueError, match='manifest changed'):
+        runner.report(*grid)
+
+
+@pytest.mark.parametrize('gate', ['controls', 'f1', 'timing', 'burst', 'empty'])
+def test_score_valid_but_poor_detections(runner, grid, gate):
+    assert runner.report(*grid)['decision']['status'] == 'pass'
+    for row in grid[0]:
+        seed, rate, family, bed = row['key']
+        frames = row['frames']
+        if gate == 'controls' and bed == 'negative':
+            frames = [1]
+        elif gate == 'f1' and bed != 'negative':
+            frames = [1, 6, 11, 16, 21] + frames
+        elif gate == 'timing':
+            # One hop after the first frame at or after each reference.
+            frames = [1 + (s*22050 + rate*256-1)//(rate*256) for s in row['starts']]
+        elif gate == 'burst' and family == 'burst' and seed < 5:
+            frames = []
+        elif gate == 'empty':
+            frames = []
+        row.update(runner.match(rate, row['starts'], frames))
+    decision = runner.report(*grid)['decision']
+    if gate == 'empty':
+        assert decision['status'] == 'invalid'
+    else:
+        assert decision['status'] == 'fail'
+        assert [k for k, passed in decision['checks'].items() if not passed] == [gate]
+
+
+def test_preserve_partial_records(runner, tmp_path, monkeypatch):
+    import json
+
+    def interrupt(rows, spool, completed):
+        completed.append(dict(index=0))
+        raise RuntimeError('simulated interruption')
+
+    monkeypatch.setattr(runner, 'generate', lambda spool: [])
+    monkeypatch.setattr(runner, 'analyze_rows', interrupt)
+    out = tmp_path/'run'
+    with pytest.raises(RuntimeError, match='simulated interruption'):
+        runner.run(out)
+    assert 'simulated interruption' in (out/'error.log').read_text()
+    assert json.loads((out/'partial.json').read_bytes()) == [dict(index=0)]
+    assert not (out/'report.json').exists()
