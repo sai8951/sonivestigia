@@ -229,6 +229,9 @@ establish real-world accuracy. Keep private audio out of the distribution.
 
 ### 3. Verify streaming and compatibility
 
+[512 + 1024 streaming experiment](texture-stream.md) reports development
+measurements against a single 1024-sample window on the same clock.
+
 - Feed identical PCM in one block, one sample at a time, random partitions
   and blocks of 255, 256 and 257 samples. Include attacks at block boundaries,
   silence gaps and partial final hops. Require identical indices, masks and
