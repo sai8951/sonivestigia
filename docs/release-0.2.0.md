@@ -142,6 +142,8 @@ browser runtime needs the new wheel only to use the new release.
 
 ### Independent evaluation entry conditions
 
+- [x] Implement the [development runner](../benchmarks/omnia_evaluate.py) and
+  [reproduce the development results](omnia-rehearsal.md) on seeds 0–19.
 - [ ] Freeze and review generator code, scoring code, candidate identity,
   manifest schema, environment, per-family targets, exclusions and
   reporting template. Use only development fixtures to test the runner.

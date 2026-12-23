@@ -50,7 +50,7 @@ Extending acoustic analysis beyond fundamental frequency to characterize sounds 
 - [ ] Acoustic event segmentation
 - [ ] Environmental sound analysis
 - [ ] Validation and benchmarking
-- [ ] Python package distribution
+- [ ] [Python package distribution](https://pypi.org/project/sonivestigia/)
 
 ## Phase 3 — Multi-F0 Tracking
 

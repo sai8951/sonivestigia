@@ -61,7 +61,7 @@ def peaks(score, threshold):
             last = i
 
 
-def fixtures(rate, seed):
+def fixtures(rate, seed, *, sample_indices=False):
     rng = np.random.default_rng(seed)
     t = np.arange(10 * rate) / rate
     starts = np.rint((.65 + .5 * np.arange(18) + rng.uniform(-.1, .1, 18)) * rate).astype(int)
@@ -83,7 +83,7 @@ def fixtures(rate, seed):
             bed[start:start+m] /= np.sqrt(np.mean(noise[start:start+m]**2))
         for snr in ('quiet', '20', '10'):
             x = signal if snr == 'quiet' else signal + bed * 10**(-int(snr)/20)
-            yield kind, snr, x * (.8 / abs(x).max()), starts / rate
+            yield kind, snr, x * (.8 / abs(x).max()), starts.copy() if sample_indices else starts / rate
     tone = np.sin(2 * np.pi * (220 + seed) * t + seed)
     # Slowly sweep a two-tap FIR smoothing coefficient.
     alpha = .25 * (1 - np.cos(2 * np.pi * .2 * t))
