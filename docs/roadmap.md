@@ -24,6 +24,25 @@ Extraction and refinement of the existing acoustic analysis engine developed for
 - [x] Validation, benchmarking, and API documentation
 - [x] [Python package distribution](https://pypi.org/project/sonivestigia/)
 
+### Future Mono research — higher formants (F3–F5)
+
+Investigate whether Mono can reliably estimate the third through fifth
+vocal tract resonances in voiced and whispered speech. The current
+whisper-mode F1/F2 outputs are spectral envelope peak estimates. Simply
+numbering the next three peaks could mislabel harmonics or noise.
+
+- Compare envelope peak tracking and linear prediction on synthetic
+  vowels with known resonances. Vary F0, resonance spacing, bandwidth,
+  input sample rate and background noise. Include missing and merged peaks.
+- Check generalization on separately annotated recordings from unseen
+  speakers. Report absolute error in Hz, coverage, missed and spurious
+  estimates, and track swaps separately for each formant and voice mode.
+- Define when to withhold an estimate, measure streaming delay and cost
+  in native Python and Pyodide, and verify unchanged F0 and F1/F2 outputs.
+
+Decide which formants, if any, merit public outputs after validation.
+This research is outside the 0.2.0 release criteria.
+
 ## Phase 2 — Non-F0-Based Feature Tracking
 
 **Sonivestigia Omnia**
@@ -37,20 +56,24 @@ Extraction and refinement of the existing acoustic analysis engine developed for
 Omnia tracks the combined acoustic structure of any number of sources.
 It shares Core with Mono and defines its own measurements and attacks.
 
-The [0.2.0 research plan](omnia.md) defines the first milestone for
-band energy, spectral change and attack detection. Event segmentation
-and environmental sound analysis remain later Phase 2 work.
+### 0.2.0 scope
 
-Extending acoustic analysis beyond fundamental frequency to characterize sounds with or without a stable pitch.
+The [research plan](omnia.md) covers acoustic measurements on mixtures,
+including environmental recordings. Applications decide which sounds matter.
 
-- [ ] Frequency-band energy tracking
-- [ ] Spectral structure and temporal evolution
-- [ ] Transient detection
-- [ ] Aperiodic and noise-like sound analysis
-- [ ] Acoustic event segmentation
-- [ ] Environmental sound analysis
-- [ ] Validation and benchmarking
+- [x] Frequency-band energy tracking (eight bands)
+- [x] Spectral structure and temporal evolution (centroid, flatness and spectral change)
+- [x] Transient detection (relative level rises reported as attacks)
+- [x] Batch and streaming analysis with selectable outputs
+- [x] [Development validation and benchmarking](omnia-validation.md) and [evaluation rehearsal](omnia-rehearsal.md)
+- [ ] [Independent evaluation](omnia-evaluation.md) and [release verification](release-0.2.0.md)
 - [ ] [Python package distribution](https://pypi.org/project/sonivestigia/)
+
+### Later Phase 2 research
+
+- [ ] Aperiodic and noise-like sound analysis beyond spectral flatness
+- [ ] Acoustic event segmentation with onset and offset boundaries
+- [ ] Environmental sound analysis across varied real-world recordings and listening conditions
 
 ## Phase 3 — Multi-F0 Tracking
 

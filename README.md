@@ -7,7 +7,7 @@ stream blocks of audio with NumPy in Python or in the browser with Pyodide.
 
 - **Core** provides resampling and a shared frame clock.
 - **Mono** follows a single dominant voice through pitch, vibrato and vocal events.
-- **Omnia** (in development for 0.2.0) measures energy, spectral texture
+- **Omnia** measures energy, spectral texture
   and sudden rises in any single-channel mixture. Applications decide which
   sounds matter.
 
@@ -15,16 +15,14 @@ stream blocks of audio with NumPy in Python or in the browser with Pyodide.
 
 Requires Python 3.10+ and NumPy 1.23+. NumPy is the only runtime dependency.
 
-Install the published package in your virtual environment. Version 0.1.0 includes Core and Mono.
+Install Sonivestigia in your virtual environment.
 
 ```bash
 pip install sonivestigia
 ```
 
-To try Omnia, use a separate environment and run `pip install -e .` from
-a checkout of [dev/v020](https://github.com/sai8951/sonivestigia/tree/dev/v020).
-This development checkout still reports version 0.1.0. Record the commit
-when sharing results.
+Omnia requires Sonivestigia 0.2.0 or later. To upgrade an existing installation,
+run `pip install --upgrade sonivestigia`.
 
 ## Quick start
 
@@ -57,7 +55,7 @@ print(np.nanmedian(f.f0_hz))  # approximately 220 Hz
 Each value in `f.f0_hz` represents one frame. Frames without a pitch estimate
 contain `NaN`, which `np.nanmedian` skips.
 
-### Omnia (development checkout)
+### Omnia
 
 Measure a short burst in a quiet recording. Request only its level and
 the times of sudden rises.
@@ -81,8 +79,8 @@ tell you when a sound ended.
 ### Usage
 
 - **Core** — [Input, frame clock and resampling](https://github.com/sai8951/sonivestigia/blob/main/docs/api.md#input-and-clock)
-- **Mono** — [API](https://github.com/sai8951/sonivestigia/blob/main/docs/api.md#public-names-in-sonivestigiamono) · [Streaming guide](https://github.com/sai8951/sonivestigia/blob/dev/v020/docs/streaming.md) · [Example](https://github.com/sai8951/sonivestigia/blob/main/examples/mono.py)
-- **Omnia** (in development) — [API](https://github.com/sai8951/sonivestigia/blob/dev/v020/docs/omnia-api.md) · [Example](https://github.com/sai8951/sonivestigia/blob/dev/v020/examples/omnia.py)
+- **Mono** — [API](https://github.com/sai8951/sonivestigia/blob/main/docs/api.md#public-names-in-sonivestigiamono) · [Streaming guide](https://github.com/sai8951/sonivestigia/blob/main/docs/streaming.md) · [Example](https://github.com/sai8951/sonivestigia/blob/main/examples/mono.py)
+- **Omnia** — [API](https://github.com/sai8951/sonivestigia/blob/dev/v020/docs/omnia-api.md) · [Example](https://github.com/sai8951/sonivestigia/blob/dev/v020/examples/omnia.py)
 
 ### Project
 
