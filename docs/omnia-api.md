@@ -17,8 +17,10 @@ Omnia weights the centroid by power and measures spectral change as
 half the L1 distance between normalized power spectra. Mono uses magnitude
 weighting for its centroid and flux.
 
-This API is under development for 0.2.0. Run `python -m pip install -e .`
-from this checkout to try it. The published 0.1.0 package predates Omnia.
+Omnia requires Sonivestigia 0.2.0 or later. See
+[installation and upgrades](../README.md#installation). If the import
+fails, run `pip show sonivestigia` in the environment running your code
+and check the version and installation path.
 
 ## What you control
 
@@ -60,6 +62,11 @@ See [low-frequency controls](omnia-low-frequency.md) and
 
 ## Analyze a recording
 
+The sample below generates one second of mono audio. Replace `x` with
+your decoded samples and `rate` with their actual sample rate. Omitting
+the rate assumes 22,050 Hz, which gives incorrect times and frequencies
+for audio recorded at another rate.
+
 ```python
 import numpy as np
 from sonivestigia import omnia
@@ -68,8 +75,8 @@ rate = 48000
 x = np.zeros(rate)
 x[12000:14000] = np.random.default_rng(7).normal(0, .1, 2000)
 f = omnia.analyze(x, rate, outputs=["level", "band_share", "attack_frames"])
-print(f.attack_times_s)
-print(f.band_share[f.level.argmax()])
+print(f.attack_times_s.round(3))  # [0.244] seconds
+print(f.band_share[f.level.argmax()])  # eight power fractions at peak level
 ```
 
 `analyze(samples, sample_rate=22050, *, outputs=None) -> Frames` collects
@@ -81,7 +88,12 @@ mixing are up to the caller.
 
 ## Stream selected measurements
 
+Run this example on its own to process the same burst in blocks. Create
+one stream for the entire recording so the detector keeps its history
+across blocks.
+
 ```python
+import numpy as np
 from sonivestigia import omnia
 
 def analyze_blocks(blocks, rate):
@@ -93,6 +105,11 @@ def analyze_blocks(blocks, rate):
     for block in blocks:
         stream.push(block)
     stream.finish()
+
+x = np.zeros(48000)
+x[12000:14000] = np.random.default_rng(7).normal(0, .1, 2000)
+blocks = (x[i:i+4096] for i in range(0, len(x), 4096))
+analyze_blocks(blocks, 48000)  # Attack at 0.244 s
 ```
 
 `Stream(sample_rate=22050, *, on_frames, outputs=None)` calls
@@ -113,7 +130,11 @@ read-only. Copy before editing.
 Both entry points accept one name, a nonempty iterable of names, or None
 for all. Unknown names raise ValueError. Unselected fields are None.
 Attack-only requests skip the FFT. Spectral-only requests skip the entire
-short-window detector. Use `attack_frames` to request sparse timestamps.
+short-window detector. Request `attack_frames` to get frame indices.
+Read `attack_times_s` for their times in seconds. It is a computed property
+and cannot be passed to `outputs`. An empty array means no attacks were
+detected. If you omitted `attack_frames` from a selection, both fields
+are `None`.
 
 Each `Frames` object has integer `first`, `count` and input `sample_rate`.
 The absolute frame index of local row j is first + j. The computed
@@ -145,7 +166,7 @@ Hann window. The dB floor is 1e-12 in power. Rise starts at zero. The
 score uses up to 43 previous rises, with zero score on inactive frames.
 Accept a peak above 5, strictly above its left neighbor and at least as
 high as its right neighbor. Missing neighbors have zero score. Suppress
-the following four hops. These development defaults can miss soft attacks
+the following four hops. These fixed settings can miss soft attacks
 and closely spaced pairs. They do not classify sounds.
 
 Both paths center frame i at 256i / 22050 seconds after resampling.

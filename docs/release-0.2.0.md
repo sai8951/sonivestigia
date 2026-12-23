@@ -126,11 +126,12 @@ browser runtime needs the new wheel only to use the new release.
   The 23.22 ms right context is only one component of delivery delay.
 - [x] [Separate AAC decoding, left padding and initial score history](omnia-validation.md#first-attacks-in-21-exploratory-recordings)
   on 21 exploratory clips. Keep early detections in the scoring population.
-- [ ] Review the actual README and package description with a first-time
-  reader. Confirm that [low-frequency](omnia-low-frequency.md) and
-  [periodic mixture](omnia-periodic.md) failures are visible. Changes in
-  power can arise from window placement on a steady waveform. Do not
-  promise immunity to background sounds, onset counts or source offsets.
+- [x] [Walk through the README and rendered package description](#first-use-walkthrough)
+  from a new user's perspective. Cover input preparation, module choice,
+  [low frequencies](omnia-low-frequency.md), [beating](omnia-periodic.md)
+  and the limits of attack counts and timestamps.
+- [ ] Obtain feedback from a first-time reader on the rendered description.
+  The walkthrough below verifies the instructions without a user study.
 - [x] Complete the [technical review of 25 exploratory recordings](omnia-validation.md#exploratory-review-of-25-recordings).
   Water droplets and flowing water replace rain for this review. No
   generalization to natural rain or perceived events is claimed.
@@ -140,6 +141,33 @@ browser runtime needs the new wheel only to use the new release.
   remains unperformed. Limit accuracy claims to evaluated synthetic
   conditions. Exclude all recordings and derivatives from tuning and
   independent evaluation. The source audit and run approval remain open.
+
+### First-use walkthrough
+
+Reviewed the local 0.2.0 description and examples from the perspective
+of a new user. No external reader participated. The frozen evaluation
+wheel remains unchanged. A separate documentation preview was built
+from source with the revised README and Omnia guide.
+
+- Core, Mono and Omnia appear in the same order in the overview, examples
+  and API links. The examples need no audio files. The input notes cover
+  channel mixing, integer scaling and passing the original sample rate.
+- A fresh virtual environment installed the preview wheel from a local
+  package directory. Version lookup reported 0.2.0 and pip check passed.
+  Also ran the examples against the frozen evaluation wheel. Core reported
+  11.61 ms and Mono estimated 220.01 Hz. Omnia reported 0.244 s in both
+  batch and streaming examples for a burst beginning at 0.250 s.
+  The guide explains frame centers and distinguishes an empty list of
+  detections from an unrequested output.
+- The preview passed the source audit and strict Twine checks on the
+  sdist and wheel. The wheel description matched the README and rendered
+  locally with readme-renderer. Checked all 31 README links against
+  repository paths and anchors in the referenced remote-tracking branches.
+  All 23 documentation pages are indexed. Links to updated development
+  guides avoid the former Texture name and obsolete package inventory.
+- Before publishing, switch development links to stable URLs, rebuild
+  from the final revision and repeat the rendered-description checks.
+  Local installation does not verify availability on PyPI.
 
 ### Independent evaluation entry conditions
 

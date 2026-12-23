@@ -168,7 +168,7 @@ They are outside the attack-score denominators.
 | Omnia contract and development checks | Source confirms 22,050 Hz, hop 256, windows 1,024 and 512, 43-hop history, strict score > 5, one-hop lookahead and four suppressed hops. Selection, invalid input, masks and native partition tests passed. Repeat on the pinned candidate and reconcile [runtime evidence](omnia-validation.md) before sign-off. |
 | Runner | Scoring review complete on development inputs. Record integrity, failure logging and review of a separate approved configuration remain open. Preserve the development-only default. |
 | Separation | Tracked calls to windows.fixtures in windows, omnia_low, omnia_stream and omnia_evaluate use 0–19. Earlier reports reserve 100–119. Repository evidence cannot certify external run history. Obtain a source/session inventory and prior-run attestation before opening. Compare hashes only after authorization. |
-| Listening and claims | [Deferral recorded](omnia-validation.md#exploratory-review-of-25-recordings) after this review. The first-reader review of the rendered description and limitations remains open. |
+| Listening and claims | [Deferral recorded](omnia-validation.md#exploratory-review-of-25-recordings) after this review. The [first-use walkthrough](release-0.2.0.md#first-use-walkthrough) is complete. First-time reader feedback remains open. |
 | Authorization | Closed. Obtain explicit permission tied to the reviewed candidate and protocol after resolving the above. No release decision follows from this review. |
 
 Reviewed SHA-256 values for change detection:
