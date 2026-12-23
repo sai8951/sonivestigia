@@ -46,7 +46,10 @@ The library leaves source separation and denoising to external tools.
   (about 35 ms) is suppressed. Accepted peaks are at least five hops
   (about 58 ms) apart. Inspect score and level for additional context.
 - The first frame has zero rise. Startup uses the available history.
-  Leading silence, decoder behavior and padding can affect early frames.
+  Recorder startup gaps and decoder handling of AAC priming can shift
+  the first rise. Times are relative to the supplied PCM. Check the
+  decoded waveform and time origin before interpreting a peak as the
+  start of speech. See the [startup checks](omnia-validation.md#pcm-contract-check-and-disposition).
   Avoid discarding a fixed initial interval without checking the input.
 - Frame centers can precede a physical onset. Delivery requires right
   context. An attack has no offset partner. Track level and band power

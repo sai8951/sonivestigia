@@ -218,7 +218,7 @@ peak. With a zero-filled history the second rise wins that comparison.
 The actual detector then suppresses four hops after the accepted peak.
 Changing the history would change which onset represents a cluster.
 
-### Controls and next recording test
+### Startup controls
 
 - Add 1,024 zero samples at 48 kHz before direct FFmpeg PCM. First hits
   move to frames 5–6 in the earlier batch and 2–4 in the later batch.
@@ -230,15 +230,6 @@ Changing the history would change which onset represents a cluster.
   at both 22,050 and 48,000 Hz. None of 66 inputs triggered at frame 1.
   Frame 1 scores ranged from 2.64 to 3.38. Other frequencies and live
   speech may behave differently.
-- On each device compare recording during a sustained vowel with starting
-  the vowel two seconds after recording begins. Repeat each condition
-  three times. Keep distance, gain settings and export path fixed. Save
-  original files and note hardware, app, OS, channel mode and processing.
-  A continuously playing reference recorded simultaneously on both
-  devices controls vocal variation. Compare a lossless capture if
-  available and decode the same file both ways before blaming hardware.
-  A rise that survives compensation may still come from capture startup,
-  automatic gain, the source or the analysis boundary.
 
 No fixed frame should be discarded. An application that needs source
 onset timing should retain the decoded time origin and flag early peaks
@@ -319,19 +310,28 @@ Two sensitivity checks support the comparison:
   later F0. The harmonic share rose to 85.3% and period correlation to
   0.924. The same measurement can recover the vowel soon after the gap.
 
-### Interpretation and next control
+### PCM contract check and disposition
 
-A recording path that takes time to start is plausible. The shared gap
-on the Mac with and without prior phonation supports that explanation.
-It cannot identify a physical switch, microphone activation, OS buffering,
-gain processing, the recording app or AAC encoding as the cause. The
-pattern is present in decoded samples before Omnia processing. An early
-attack can describe a real change in those samples without marking the
-speaker's onset. Keep startup observations and the current detector.
+**Closed for 0.2.0.** No attack detector discrepancy was found on the
+tested PCM. The gap and the subsequent rise were present before Omnia
+analysis. The recording or decoding stage responsible remains unknown.
+Identifying it is outside the release scope.
 
-For a stronger test, play a continuous known tone with harmonics and
-record a separate uninterrupted reference. Repeat cold starts and immediate
-restarts on the same Mac, keeping input and gain settings fixed. Compare
-Voice Memos with a second recorder using uncompressed PCM. Align to the
-reference and check the gap and return of harmonics across trials before
-attributing the delay to a specific stage.
+We checked six PCM inputs from the four takes. These were the direct
+FFmpeg decodes plus a second view of each Mac recording with the 2,112
+priming samples removed. The two extra views are paired controls.
+Using the same Core resampler, a separate calculation recomputed power
+from squared samples weighted by the squared periodic Hann window,
+then applied the documented rise, history, peak and suppression rules
+over each complete clip, including the padded edges.
+
+- All 3,924 frame rises and scores agreed with the installed candidate
+  within absolute tolerance 1e−9. All 93 selected indices matched exactly
+  and their timestamps agreed within 1e−12 seconds.
+- Streaming in 4,096-sample blocks through finish reproduced batch rises,
+  scores, attack indices and times exactly for every input.
+
+This verifies the attack calculation given the resampled PCM. It does
+not measure accuracy against human onset labels. Retain early frames
+and document the [input timing caveat](omnia-api.md#interpret-attacks).
+No detector change or further device investigation is required.
