@@ -144,6 +144,7 @@ the start also changes the time origin.
 
 | Observation | Earlier 8 | Later 13 |
 | --- | --- | --- |
+| Recording device reported by the person who made the recordings | Mac (model unspecified) | iPhone 17 |
 | Channels and ffprobe stream start | Mono, 0 ms | Stereo, 44 ms |
 | Metadata | Voice Memos iPad encoder string, no iTunSMPB | iTunSMPB present, no encoder string reported |
 | afinfo priming | 2,112 samples | 2,112 samples |
@@ -153,6 +154,11 @@ the start also changes the time origin.
 | First attack, Apple decode | Frame 1 × 1, 15 × 4, 16 × 3 | Frame 1 × 13 |
 | First attack, ADTS decode | Frame 4 × 8 | Frame 4 × 1, 6 × 11, 7 × 1 |
 | ADTS decode with first 2,112 samples removed | Frame 1 × 1, 15 × 4, 16 × 3 | Frame 1 × 13 |
+
+The recorder confirmed the devices used for each batch. The word
+“iPad” appears in the Mac files’ encoder metadata and does not establish
+which hardware captured the audio. The two devices recorded different
+performances, so device and recording conditions vary together.
 
 For all eight earlier clips, direct FFmpeg output equaled the complete
 ADTS decode sample for sample. For all thirteen later clips it equaled
@@ -168,7 +174,7 @@ explains why a decoder may need to account for priming. The 2,112-sample
 cut here is a diagnostic tied to these files. Applying it again to
 already compensated PCM would remove valid input. Container timing,
 export path and channel count differ together. These observations cannot
-attribute the effect to a microphone, iPhone 17, MacBook or app version.
+attribute the effect to a microphone, iPhone 17, Mac or app version.
 
 ### Separate window padding from score history
 
