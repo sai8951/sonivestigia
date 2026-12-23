@@ -2,11 +2,11 @@
 
 [← Release checklist](release-0.2.0.md#independent-evaluation-entry-conditions) · [Protocol](omnia-evaluation.md) · [Source inventory](omnia-separation.md) · [Blank report](omnia-report.md)
 
-**2026-12-23 UTC — execution path rehearsed. Independent run closed.**
-The maintainer confirmed there were no unrecorded external experiments.
-The final invocation is fixed below. Explicit authorization to open seeds
-100–119 is pending. No reserved inputs, reference positions, input hashes
-or predictions were generated or inspected in this rehearsal.
+**2026-12-23 UTC — independent run completed.** The maintainer confirmed
+there were no unrecorded external experiments and subsequently authorized
+the fixed invocation. The [independent evaluation report](omnia-independent-result.md)
+records a valid pass. The earlier development rehearsal below used only
+seeds 0–19. The reserved split was opened once in the authorized run.
 
 ## Execution path
 
@@ -112,7 +112,7 @@ the archived inventory. The stdout summary agrees with the persisted report.
 | data/report.json | `e93fe0214c1f103dd51cd7eadea52e9c99b5b768775de43c53b8d45a794b3d11` |
 | report.md | `cec23861df04d15352f11ac337de4a7b88cf38d216889161977c6843f0f116b9` |
 
-## Frozen independent invocation (pending authorization)
+## Frozen independent invocation
 
 Review the remaining [P0 entry conditions](omnia-evaluation.md#p0--permission-to-start)
 on the installed candidate. Confirm the exact clean harness revision
@@ -130,11 +130,12 @@ without touching any reserved PCM. The reviewed hashes are as follows.
 | docs/omnia-report.md | `e9c1f457ac7fefb3dac4f8dda277e52cc791847a6d72b8be36d0dcfcf13a8b76` |
 | docs/omnia-separation.md | `371fbf061565d834e5e28d5444d02a78f17d6bba8d7aa5418bfd0a999ec4b7dc` |
 
-After explicit maintainer approval, record the actual approval reference,
-reviewer, authorization date and clean harness commit in
-`dist/p0-020/approval-v1.json`. The record format below is a blank
-authorization template. It is not an approval and has not been created
-as an executable authorization file.
+The maintainer explicitly approved the independent execution on 2026-12-23.
+The actual approval reference, reviewer, authorization date and clean
+harness commit were recorded in `dist/p0-020/approval-v1.json` before
+generation. The original blank authorization format is preserved below
+for provenance. The approval and evidence hashes are recorded in the
+[completed report](omnia-independent-result.md#run-record).
 
 ```json
 {
@@ -162,7 +163,10 @@ env -u PYTHONPATH PYTHONNOUSERSITE=1 PYTHONHASHSEED=0 \
   dist/p0-020/independent-v1 > dist/p0-020/independent-v1.log 2>&1
 ```
 
-The exact command above remains unexecuted with approval. The approval,
-generated report and run record will be reviewed together after execution.
-Retain failed results and evaluate the other P1 requirements independently.
-The independent template has no filled result or gate verdict.
+The exact command above ran once under harness revision
+`354ec3cfd97dc5121acec172ebdffdacb026e489`, beginning at 10:43:18 UTC
+on 2026-12-23. The run completed with an exit code of zero. The approval,
+generated report, source overlap check and run record are preserved and
+reviewed in the [independent result](omnia-independent-result.md).
+The four missed reference starts remain in that report. The frozen blank
+template remains archived and the independent data and results are sealed.

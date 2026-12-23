@@ -5,7 +5,9 @@
 **Status — hold publication.** The [native evaluation candidate](#native-evaluation-candidate)
 is frozen at 0.2.0. The original compatibility review used
 [7e4be59](https://github.com/sai8951/sonivestigia/commit/7e4be59ece5ca952c7cfd0a99f3ab21c04251546).
-Independent evaluation, upgrade rehearsal and publication remain open.
+The [authorized independent evaluation](omnia-independent-result.md)
+passed on 2026-12-23. Upgrade rehearsal and the remaining P1 requirements
+and publication remain open.
 
 | Priority | Next decision | Completion evidence |
 | --- | --- | --- |
@@ -142,7 +144,8 @@ browser runtime needs the new wheel only to use the new release.
   remains unperformed. Limit accuracy claims to evaluated synthetic
   conditions. Exclude all recordings and derivatives from tuning and
   independent evaluation. The [source audit](omnia-separation.md) and
-  maintainer's prior-run confirmation are recorded. Run approval remains open.
+  maintainer's prior-run confirmation are recorded. The [authorized independent
+  run](omnia-independent-result.md) retained these exclusions and claim limits.
 
 ### First-use walkthrough
 
@@ -176,7 +179,7 @@ from source with the revised README and Omnia guide.
 - [x] Implement the [development runner](../benchmarks/omnia_evaluate.py) and
   [reproduce the development results](omnia-rehearsal.md) on seeds 0–19.
 - [x] [Review the development scorer and entry conditions](omnia-rehearsal.md#p0-runner-review-and-entry-decision).
-  Independent evaluation remains on hold.
+  The reviewed procedure was subsequently authorized and executed once.
 - [x] [Reject inconsistent manifests and predictions](omnia-rehearsal.md#integrity-retest),
   retain failure evidence and repeat the clean rehearsal, six malformed-record
   probes and isolated failures of each scoring criterion.
@@ -194,7 +197,7 @@ from source with the revised README and Omnia guide.
 - [x] Fix the [independent evaluation protocol](omnia-evaluation.md).
   Preserve the seed-dependent frequency and phase shift. Record the
   full population, rounding, edge policy, grouping, scoring and verdicts.
-  Candidate review and authorization remain open.
+  The reviewed candidate and protocol were confirmed before execution.
 - [x] Reserve seeds 100–119 per condition and [review known source/session
   lineage, prior logs and the development manifest](omnia-separation.md).
   Exclude seeds 0–19, stress probes, all earlier recordings and variants
@@ -205,12 +208,14 @@ from source with the revised README and Omnia guide.
   that there were no unrecorded external experiments. Attach the reviewed
   inventory and exclusion manifest to the dated [rehearsal run record](omnia-run.md#archived-rehearsal-evidence).
   The final invocation archives the same exclusion evidence before scoring.
-- [ ] Obtain explicit approval for the independent run. Generate and
-  hash the frozen inputs only at that stage. Before scoring, compare the
-  new manifest with the reviewed inventory and retained development hashes.
-  Stop on overlap. Record results once, including
-  failures. No tuning on those results. If tuning resumes, retire that
-  split and reserve fresh independent data. Document any rerun and cause.
+- [x] Obtain explicit approval for the independent run. The maintainer
+  approved on 2026-12-23; [run `independent-v1`](omnia-independent-result.md#run-record)
+  generated and hashed the frozen inputs once after that approval.
+  Source group, key and PCM hash intersections with the excluded development
+  manifest were empty before scoring. The archived manifest and predictions
+  are complete and verified. All results including four missed starts
+  are retained, with no rerun or evaluation-driven change. The split is now
+  opened and its evidence is preserved.
 
 ## P1 · release decision on the frozen candidate
 
@@ -237,6 +242,17 @@ Report it alongside the original suite. Any broader claim requires a
 revised protocol and an explicit decision **before** opening the split.
 If a required gate fails or the evidence is incomplete, hold the release
 and record the reason. Do not change a threshold after seeing the result.
+
+### Independent attack and control verdict
+
+**Pass** on 2026-12-23. The [full independent report](omnia-independent-result.md)
+covers 780 clips in 20 seed groups, with pooled F1 0.999794, family recalls
+1.000000 / 0.998765 / 1.000000 for impulse, burst and decay, pooled median
+absolute error 3.628118 ms, and zero false positives over 40 minutes of
+negative controls. All frozen inclusive gates passed. The result uses
+the fixed native candidate and protocol; the physical preflight passed
+and the remaining P1 runtime, upgrade, packaging and publication reviews
+remain required. Publication is on hold.
 
 ### Candidate and artifact checklist
 
@@ -358,10 +374,9 @@ cd "$T/sonivestigia-0.2.0"
   on 780 clips. The input manifest and predictions matched both previous
   digests. F1 was 0.999589, median absolute error 3.76 ms and the control
   rate 0.05/min. This command only accepts development seeds 0–19.
-- No independent inputs were generated, opened or hashed. Review the
-  separate evaluation configuration and record its own digest before
-  authorization. Any changes to analysis, generator, scoring or environment
-  require a new reviewed snapshot and development checks. Compare final
-  release files against this snapshot and account for documentation and
-  metadata differences. The Pyodide wheel check, supported-version matrix,
-  upgrade rehearsal and final publication checks remain separate.
+- The candidate reproduction used development inputs. The separate
+  [independent run](omnia-independent-result.md) later recorded the approved
+  configuration digest and evaluated the frozen candidate once. Compare
+  final release files against this snapshot and account for documentation
+  and metadata differences. The Pyodide wheel check, supported-version
+  matrix, upgrade rehearsal and final publication checks remain separate.
