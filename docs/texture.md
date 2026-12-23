@@ -49,6 +49,8 @@ change separately before deciding whether to combine them.
 
 ### Window-length comparison
 
+[Development results and interpretation](texture-windows.md)
+
 Use 1,024 samples as the reference throughout the protocols below. Run
 this comparison on development data before selecting the release settings.
 Pair runs on identical resampled PCM, frame centers, seeds, gains and onset
