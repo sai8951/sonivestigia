@@ -6,7 +6,7 @@
 have been collected yet. The numerical targets below are engineering decisions
 to review on development data before opening the held-out set.
 
-[Omnia API](omnia-api.md) · [Development validation](omnia-validation.md) · [Low-frequency attack study](omnia-low-frequency.md)
+[Omnia API](omnia-api.md) · [Development validation](omnia-validation.md) · [Low-frequency attack study](omnia-low-frequency.md) · [Periodic backgrounds and state changes](omnia-periodic.md)
 
 ## Research motivation
 

@@ -26,5 +26,5 @@ if (['omnia_stream','omnia_low'].includes(seconds)) {
 py.setStdout({batched:line=>console.log(JSON.stringify({...JSON.parse(line),runtime_ms,pyodide:py.version}))});
 py.runPython('import sys; sys.argv = '+JSON.stringify(['stream.py',target,seconds,...process.argv.slice(4)]));
 py.runPython("sys.path.insert(0, '/src')");
-const script = ['accuracy','capture','events','windows','omnia_stream','omnia_low'].includes(seconds) ? './'+seconds+'.py' : './stream.py';
+const script = ['accuracy','capture','events','windows','omnia_stream','omnia_low','omnia_periodic'].includes(seconds) ? './'+seconds+'.py' : './stream.py';
 py.runPython(fs.readFileSync(new URL(script,import.meta.url),'utf8'));
