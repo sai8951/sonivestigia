@@ -141,8 +141,8 @@ browser runtime needs the new wheel only to use the new release.
   The [two-listener study](omnia.md#listener-agreement-in-future-research)
   remains unperformed. Limit accuracy claims to evaluated synthetic
   conditions. Exclude all recordings and derivatives from tuning and
-  independent evaluation. The [source audit](omnia-separation.md) covers
-  the available evidence. Prior-run attestation and run approval remain open.
+  independent evaluation. The [source audit](omnia-separation.md) and
+  maintainer's prior-run confirmation are recorded. Run approval remains open.
 
 ### First-use walkthrough
 
@@ -185,9 +185,12 @@ from source with the revised README and Omnia guide.
 - [x] Fix the [independent configuration and blank report](omnia-report.md),
   manifest schema and exclusions. [Rehearse the report](omnia-rehearsal.md#independent-configuration-and-report-rehearsal)
   on all 780 development clips. Keep parameter search disabled.
-- [ ] Attach the reviewed source inventory and final invocation to the
-  dated run record. Validate the execution path on development fixtures.
-  The current generation command remains development-only.
+- [x] Freeze the [final independent invocation and execution path](omnia-run.md).
+  Rehearse it on all 780 development fixtures using the installed native
+  candidate, with the dated run record, exclusion inventory and full
+  verified report. Verify the development manifest and predictions match
+  the retained records and authorization and overlap checks stop before
+  analysis. All 153 tests passed.
 - [x] Fix the [independent evaluation protocol](omnia-evaluation.md).
   Preserve the seed-dependent frequency and phase shift. Record the
   full population, rounding, edge policy, grouping, scoring and verdicts.
@@ -198,9 +201,10 @@ from source with the revised README and Omnia guide.
   of development sources. The retained manifest has 780 distinct PCM
   hashes across 20 development groups. No reserved input was read or
   generated for this review.
-- [ ] Record maintainer confirmation of any additional sources or external
-  prior runs and attach the reviewed exclusion inventory to the dated run
-  record.
+- [x] Record [maintainer confirmation](omnia-separation.md#independent-reservation-and-remaining-checks)
+  that there were no unrecorded external experiments. Attach the reviewed
+  inventory and exclusion manifest to the dated [rehearsal run record](omnia-run.md#archived-rehearsal-evidence).
+  The final invocation archives the same exclusion evidence before scoring.
 - [ ] Obtain explicit approval for the independent run. Generate and
   hash the frozen inputs only at that stage. Before scoring, compare the
   new manifest with the reviewed inventory and retained development hashes.

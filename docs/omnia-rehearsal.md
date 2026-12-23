@@ -3,6 +3,8 @@
 [← README · Documentation](../README.md#documentation) · [Protocol](omnia-evaluation.md) · [Release checklist](release-0.2.0.md)
 
 **Development only.** See the [integrity retest](#integrity-retest) for the current runner.
+The [final execution procedure](omnia-run.md) adds the authorization and
+separation checks and records the subsequent installed-wheel rehearsal.
 
 The [runner](../benchmarks/omnia_evaluate.py)
 reproduced the [previous development results](omnia-validation.md)

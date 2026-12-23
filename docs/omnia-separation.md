@@ -93,13 +93,13 @@ shift (320–339 Hz versus 220–239 Hz in development). This ensures the
 different split also changes those controls, while limiting direct
 comparison across splits. The protocol and generator were left unchanged.
 
-The current runner has a development-only generation command, and the
-reserved range in the blank report is configuration metadata. This review
-establishes the separation of known sources and the saved development
-manifest. It cannot establish absence of undocumented external runs or
-compare actual reserved PCM bytes before generation. Before authorization,
-the maintainer must confirm the prior-run/source inventory is complete for
-the intended evaluation and record the review in the dated run record.
+The review establishes the separation of known sources and the saved
+development manifest. On 2026-12-23 the maintainer confirmed that there
+were no unrecorded external experiments. The reviewed inventory covers
+the known development and exploratory sources. Actual reserved PCM bytes
+can be compared only after authorization and generation. The [final
+execution procedure](omnia-run.md) archives this inventory with the
+run record and checks the frozen manifest before scoring.
 
 After explicit authorization, and before calling the analyzer, the final
 execution path must perform the following checks.
@@ -118,8 +118,8 @@ execution path must perform the following checks.
    provenance, preserve the evidence and record an invalid run. Do not
    remove, substitute or tune individual inputs to salvage the split.
 4. Record the inventory, approval, invocation and manifest digest in the
-   dated run record before scoring. The final independent invocation and
-   its rehearsal on development fixtures remain separate P0 work.
+   dated run record before scoring. See the [execution rehearsal](omnia-run.md)
+   for verification of the execution path on development fixtures.
 
 The [independent report](omnia-report.md) remains blank. No release gate
 has been evaluated on the reserved population.

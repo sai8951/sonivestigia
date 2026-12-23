@@ -132,7 +132,7 @@ def test_preserve_partial_records(runner, tmp_path, monkeypatch):
         completed.append(dict(index=0))
         raise RuntimeError('simulated interruption')
 
-    monkeypatch.setattr(runner, 'generate', lambda spool: [])
+    monkeypatch.setattr(runner, 'generate', lambda spool, *, split: [])
     monkeypatch.setattr(runner, 'analyze_rows', interrupt)
     out = tmp_path/'run'
     with pytest.raises(RuntimeError, match='simulated interruption'):
@@ -195,3 +195,66 @@ def test_development_form_checks_saved_results(runner, grid):
     (folder/'predictions.json').write_bytes(b'[]')
     with pytest.raises(ValueError, match='prediction digest'):
         forms.verified_development(folder)
+
+
+def test_independent_requires_authorization(runner, tmp_path, monkeypatch):
+    from benchmarks import omnia_run
+
+    def forbidden(*args, **kwargs):
+        pytest.fail('unauthorized execution must not generate PCM')
+
+    monkeypatch.setattr(runner, 'generate', forbidden)
+    with pytest.raises(ValueError, match='authorization'):
+        omnia_run.run(tmp_path/'run', tmp_path, runner.Split.INDEPENDENT)
+    with pytest.raises(ValueError, match='reviewed execution path'):
+        runner.run(tmp_path/'run', split=runner.Split.INDEPENDENT)
+    assert not (tmp_path/'run').exists()
+
+
+def test_authorization_binds_run_and_evidence(runner, tmp_path):
+    from benchmarks import omnia_run
+
+    path = tmp_path/'approval.json'
+    directory = tmp_path/'run'
+    approval = dict(run_id='run', configuration_sha256='config', inventory_sha256='inventory',
+                    template_sha256='template', reviewer='reviewer',
+                    approved_at_utc='2026-12-23T00:00:00Z', approval_reference='reference')
+    runner.save(path, approval)
+    assert omnia_run.validate_authorization(path, directory, 'config', 'inventory', 'template') == approval
+    for field in ('run_id', 'configuration_sha256', 'inventory_sha256', 'template_sha256'):
+        runner.save(path, {**approval, field: 'changed'})
+        with pytest.raises(ValueError, match='does not match'):
+            omnia_run.validate_authorization(path, directory, 'config', 'inventory', 'template')
+    for field in ('reviewer', 'approved_at_utc', 'approval_reference'):
+        runner.save(path, {**approval, field: ''})
+        with pytest.raises(ValueError, match='missing authorization'):
+            omnia_run.validate_authorization(path, directory, 'config', 'inventory', 'template')
+
+
+def test_source_overlap_and_pre_scoring_stop(runner, grid, tmp_path, monkeypatch):
+    from benchmarks import omnia_run
+
+    rows, _, _ = grid
+    excluded = [rows[0]]
+    separate = next(row for row in rows if row['group'] != excluded[0]['group'])
+    omnia_run.reject_overlap([separate], excluded)
+    with pytest.raises(ValueError, match='group'):
+        omnia_run.reject_overlap(rows[:1], excluded)
+    with pytest.raises(ValueError, match='sha256'):
+        omnia_run.reject_overlap([{**separate, 'sha256': excluded[0]['sha256']}], excluded)
+
+    def forbidden(*args, **kwargs):
+        pytest.fail('overlap must stop before analysis')
+
+    def preflight(manifest, checksum):
+        omnia_run.reject_overlap(manifest, excluded)
+
+    monkeypatch.setattr(runner, 'generate', lambda spool, *, split: rows)
+    monkeypatch.setattr(runner, 'analyze_rows', forbidden)
+    directory = tmp_path/'overlap'
+    with pytest.raises(ValueError, match='group'):
+        runner.run(directory, before_scoring=preflight, archive_pcm=True)
+    assert (directory/'manifest.json').exists()
+    assert (directory/'inputs.pcm').exists()
+    assert (directory/'partial.json').exists()
+    assert not (directory/'predictions.json').exists()

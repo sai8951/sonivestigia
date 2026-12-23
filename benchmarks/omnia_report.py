@@ -9,7 +9,8 @@ ROOT = Path(__file__).resolve().parents[1]
 PINS = {
     'docs/omnia-evaluation.md': 'b3b4e43ca1cc953b4375d149aa6df79935e4e2cafa67ffcc8f8b9440ff7bf523',
     'benchmarks/windows.py': '0c91423a7b654fd4ee6f333f0118d0754a93373dda101ec62343ddc46c57028b',
-    'benchmarks/omnia_evaluate.py': '45f3a38097d1ddf2a329c7ed6558e762c8e06875c38196b8c73bec9c035c9ecc',
+    'benchmarks/omnia_evaluate.py': 'bd85eab89fafe3cb93c8f9dc856c6b9ae2868a0125f279324559e044a1bce151',
+    'benchmarks/omnia_run.py': 'ef86126962f9c217a4249b439d62d4cae22a7e801b7ed8e134a78741134482f6',
 }
 WHEEL = 'ae31c59c7a652fff7acfc5429fac6897b5fc5a3001d3af627ee0295567ff8daf'
 LOCK = 'fafdc25b1baa303a1e004f1203c77d6217b33d3ce4a7e081bdfe9b6a75508576'
@@ -36,8 +37,8 @@ def configuration(split):
                           'recordings and derivatives', 'parameter searches'])
 
 
-def verified_development(folder):
-    config = configuration(ev.Split.DEVELOPMENT)
+def verified_report(folder, split):
+    config = configuration(split)
     saved = json.loads((folder/'report.json').read_bytes())
     for key in ('split', 'python', 'numpy', 'platform'):
         if saved[key] != config[key]:
@@ -48,11 +49,15 @@ def verified_development(folder):
     data = (folder/'predictions.json').read_bytes()
     if ev.digest(data) != saved['predictions']:
         raise ValueError('prediction digest mismatch')
-    calculated = ev.report(json.loads(data), folder/'manifest.json', saved['manifest'])
+    calculated = ev.report(json.loads(data), folder/'manifest.json', saved['manifest'], split=split)
     for key, value in calculated.items():
         if json.dumps(saved[key], sort_keys=True) != json.dumps(value, sort_keys=True, allow_nan=False):
             raise ValueError(f'inconsistent {key}')
     return saved
+
+
+def verified_development(folder):
+    return verified_report(folder, ev.Split.DEVELOPMENT)
 
 
 def render(split, report=None):

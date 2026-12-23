@@ -51,7 +51,8 @@ A numerical verdict alone cannot authorize a release.
   "numpy": "2.5.5",
   "outputs": null,
   "pins": {
-    "benchmarks/omnia_evaluate.py": "45f3a38097d1ddf2a329c7ed6558e762c8e06875c38196b8c73bec9c035c9ecc",
+    "benchmarks/omnia_evaluate.py": "bd85eab89fafe3cb93c8f9dc856c6b9ae2868a0125f279324559e044a1bce151",
+    "benchmarks/omnia_run.py": "ef86126962f9c217a4249b439d62d4cae22a7e801b7ed8e134a78741134482f6",
     "benchmarks/windows.py": "0c91423a7b654fd4ee6f333f0118d0754a93373dda101ec62343ddc46c57028b",
     "docs/omnia-evaluation.md": "b3b4e43ca1cc953b4375d149aa6df79935e4e2cafa67ffcc8f8b9440ff7bf523"
   },

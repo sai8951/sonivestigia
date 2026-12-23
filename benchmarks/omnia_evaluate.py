@@ -69,8 +69,7 @@ def validate(rows, *, split=Split.DEVELOPMENT):
             raise ValueError('overlapping references')
 
 
-def generate(spool):
-    split = Split.DEVELOPMENT
+def generate(spool, *, split=Split.DEVELOPMENT):
     rows = []
     generator = digest(Path(windows.__file__).read_bytes())
     for rate in RATES:
@@ -177,16 +176,22 @@ def report(rows, manifest_path, manifest_digest, *, split=Split.DEVELOPMENT):
                 decision=gates(pos, families, neg))
 
 
-def run(directory):
+def run(directory, *, split=Split.DEVELOPMENT, before_scoring=None, archive_pcm=False):
+    if split is Split.INDEPENDENT and (before_scoring is None or not archive_pcm):
+        raise ValueError('independent run requires a reviewed execution path')
     directory.mkdir()
     completed = []
     try:
-        with tempfile.TemporaryFile() as spool:
-            rows = generate(spool)
+        spool_file = (directory/'inputs.pcm').open('xb+') if archive_pcm else tempfile.TemporaryFile()
+        with spool_file as spool:
+            rows = generate(spool, split=split)
             manifest_path = directory/'manifest.json'
             manifest = save(manifest_path, rows)
+            if before_scoring is not None:
+                spool.flush()
+                before_scoring(rows, manifest)
             analyze_rows(rows, spool, completed)
-        scores = report(completed, manifest_path, manifest)
+        scores = report(completed, manifest_path, manifest, split=split)
         scores.update(manifest=manifest, predictions=save(directory/'predictions.json', completed),
                       ticks_per_second=CLOCK, python=platform.python_version(),
                       numpy=np.__version__, platform=platform.platform(),
