@@ -61,7 +61,7 @@ Experiment, make as many paintings as you like, and share them freely.
 
 An experimental art project exploring the transformation of general acoustic phenomena into paintings, including musical instruments, environmental sounds, and non-pitched acoustic events.
 
-Sonus Pictus is intended to serve as an application of Sonivestigia Texture and potentially Sonivestigia Poly.
+Sonus Pictus is intended to serve as an application of Sonivestigia Omnia and potentially Sonivestigia Poly.
 
 ### Other Potential Applications
 

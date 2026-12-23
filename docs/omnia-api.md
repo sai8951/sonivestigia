@@ -1,8 +1,8 @@
-# Texture API
+# Omnia API
 
-[← README](../README.md#documentation) · [Runnable example](../examples/texture.py) · [Development results](texture-validation.md)
+[← README](../README.md#documentation) · [Runnable example](../examples/omnia.py) · [Development results](omnia-validation.md)
 
-Use `sonivestigia.texture` to follow the acoustic texture of any sound,
+Use `sonivestigia.omnia` to follow the acoustic texture of any sound,
 including overlapping sources, noise, speech and music. It measures the
 combined signal in one channel. Mix channels upstream. An attack marks
 a sudden level rise in the mixture. It has no source identity, duration
@@ -12,22 +12,22 @@ without triggering an attack.
 Use [Mono](api.md) for a single dominant voice, its pitch, vocal techniques
 such as vibrato and vocal events. The modules share Core's clock and
 resampler. They have independent measurement definitions. In particular,
-Texture weights the centroid by power and measures spectral change as
+Omnia weights the centroid by power and measures spectral change as
 half the L1 distance between normalized power spectra.
 
 This API is under development for 0.2.0. Run `python -m pip install -e .`
-from this checkout to try it. The published 0.1.0 package predates Texture.
+from this checkout to try it. The published 0.1.0 package predates Omnia.
 
 ## Analyze a recording
 
 ```python
 import numpy as np
-from sonivestigia import texture
+from sonivestigia import omnia
 
 rate = 48000
 x = np.zeros(rate)
 x[12000:14000] = np.random.default_rng(7).normal(0, .1, 2000)
-f = texture.analyze(x, rate, outputs=["level", "band_share", "attack_frames"])
+f = omnia.analyze(x, rate, outputs=["level", "band_share", "attack_frames"])
 print(f.attack_times_s)
 print(f.band_share[f.level.argmax()])
 ```
@@ -42,14 +42,14 @@ mixing are up to the caller.
 ## Stream selected measurements
 
 ```python
-from sonivestigia import texture
+from sonivestigia import omnia
 
 def analyze_blocks(blocks, rate):
     def report(batch):
         for t in batch.attack_times_s:
             print(f"Attack at {t:.3f} s")
 
-    stream = texture.Stream(sample_rate=rate, outputs="attack_frames", on_frames=report)
+    stream = omnia.Stream(sample_rate=rate, outputs="attack_frames", on_frames=report)
     for block in blocks:
         stream.push(block)
     stream.finish()

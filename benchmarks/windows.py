@@ -1,4 +1,4 @@
-"""Development-only Texture window comparison. Run with PYTHONPATH=src."""
+"""Development-only Omnia window comparison. Run with PYTHONPATH=src."""
 import hashlib
 import json
 import platform

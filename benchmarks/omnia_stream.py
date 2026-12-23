@@ -1,4 +1,4 @@
-"""Development benchmark only. See docs/texture-stream.md for commands."""
+"""Development benchmark only. See docs/omnia-stream.md for commands."""
 import base64
 import json
 import platform
@@ -7,7 +7,7 @@ from time import perf_counter
 
 import numpy as np
 import windows as ref
-from sonivestigia import texture
+from sonivestigia import omnia
 from sonivestigia.core import HOP_LENGTH as H, SAMPLE_RATE as R, Resampler
 
 W = np.hanning(1025)[:-1]
@@ -162,7 +162,7 @@ def columns(f):
 def speed(mode, block, minutes, rate):
     def make(callback):
         if mode == 'public':
-            return texture.Stream(rate, on_frames=lambda f: callback(
+            return omnia.Stream(rate, on_frames=lambda f: callback(
                 f.first, f.level, f.attack_frames))
         if mode not in ('single', 'dual'):
             raise ValueError(mode)
@@ -280,7 +280,7 @@ def verify(public=False):
                     attacks.extend(events)
 
                 if public and dual:
-                    stream = texture.Stream(rate, on_frames=lambda f: collect(
+                    stream = omnia.Stream(rate, on_frames=lambda f: collect(
                         f.first, columns(f), f.attack_frames))
                 else:
                     stream = Stream(rate, dual, collect)
@@ -303,7 +303,7 @@ def verify(public=False):
                 data = np.vstack(outputs)
                 assert cursor == len(expected)
                 if public and dual and not block:
-                    result = texture.analyze(x, rate)
+                    result = omnia.analyze(x, rate)
                     np.testing.assert_array_equal(columns(result), data)
                     np.testing.assert_array_equal(result.attack_frames, attacks)
                 assert hits == attacks
@@ -347,7 +347,7 @@ def development():
         for seed in range(20):
             for kind, bed, raw, truth in ref.fixtures(rate, seed):
                 pcm = raw.astype(np.float32)
-                f = texture.analyze(pcm, rate)
+                f = omnia.analyze(pcm, rate)
                 expected, hits = batch(pcm, rate, True)
                 np.testing.assert_array_equal(f.attack_frames, hits)
                 np.testing.assert_allclose(columns(f), expected, rtol=1e-5, atol=1e-7)

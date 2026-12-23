@@ -1,7 +1,7 @@
 """Analyze a mixture, then stream only the attack times."""
 import numpy as np
 
-from sonivestigia import texture
+from sonivestigia import omnia
 
 
 def main():
@@ -13,7 +13,7 @@ def main():
     for start in (12000, 36000):
         x[start:start+1920] += .15 * rng.standard_normal(1920)
 
-    result = texture.analyze(x, rate, outputs=["band_share", "centroid_hz"])
+    result = omnia.analyze(x, rate, outputs=["band_share", "centroid_hz"])
     i = np.argmax(result.centroid_hz)
     print("Highest centroid (Hz):", round(result.centroid_hz[i]))
     print("Time (s):", round(result.time_s[i], 3))
@@ -23,7 +23,7 @@ def main():
         for time in batch.attack_times_s:
             print("Attack (s):", round(time, 3))
 
-    stream = texture.Stream(rate, outputs="attack_frames", on_frames=report)
+    stream = omnia.Stream(rate, outputs="attack_frames", on_frames=report)
     for start in range(0, len(x), 480):
         stream.push(x[start:start+480])
     stream.finish()

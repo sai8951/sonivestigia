@@ -38,7 +38,7 @@ contain `NaN`, which `np.nanmedian` skips.
 
 ### Usage
 
-- [Texture API (in development)](https://github.com/sai8951/sonivestigia/blob/dev/v020/docs/texture-api.md) and [mixture example](https://github.com/sai8951/sonivestigia/blob/dev/v020/examples/texture.py)
+- [Omnia API (in development)](https://github.com/sai8951/sonivestigia/blob/dev/v020/docs/omnia-api.md) and [mixture example](https://github.com/sai8951/sonivestigia/blob/dev/v020/examples/omnia.py)
 - [Streaming guide](https://github.com/sai8951/sonivestigia/blob/main/docs/streaming.md) and [runnable example](https://github.com/sai8951/sonivestigia/blob/main/examples/mono.py)
 - [API reference](https://github.com/sai8951/sonivestigia/blob/main/docs/api.md)
 

@@ -1,4 +1,4 @@
-# Sonivestigia Texture research plan for 0.2.0
+# Sonivestigia Omnia research plan for 0.2.0
 
 [← Back to README · Documentation](https://github.com/sai8951/sonivestigia/blob/main/README.md#documentation)
 
@@ -6,7 +6,7 @@
 have been collected yet. The numerical targets below are engineering decisions
 to review on development data before opening the held-out set.
 
-[Texture API](texture-api.md) · [Development validation](texture-validation.md)
+[Omnia API](omnia-api.md) · [Development validation](omnia-validation.md)
 
 ## Research motivation
 
@@ -15,7 +15,7 @@ Consider a steady hiss, the same hiss fading in, a filter sweeping across it
 at constant level, and a clap over it. A useful measurement should distinguish
 a level change, a redistribution of energy and a brief attack.
 
-For this release, **texture** means the time course of energy across frequency
+For this release, **acoustic texture** means the time course of energy across frequency
 bands, its concentration within the spectrum, and how quickly those patterns
 change. The unit of observation is a sequence of frames. Two clips can have
 the same average spectrum while one pulses and the other stays steady.
@@ -51,7 +51,7 @@ change separately before deciding whether to combine them.
 
 ### Window-length comparison
 
-[Development results and interpretation](texture-windows.md)
+[Development results and interpretation](omnia-windows.md)
 
 Use 1,024 samples as the reference throughout the protocols below. Run
 this comparison on development data before selecting the release settings.
@@ -108,7 +108,7 @@ multi-resolution API. If no configuration passes, revisit the design.
 
 ## Release boundary
 
-Ship a NumPy-only `sonivestigia.texture` module for one-dimensional mono PCM.
+Ship a NumPy-only `sonivestigia.omnia` module for one-dimensional mono PCM.
 Support batch analysis and streaming with bounded history, frame callbacks
 and discrete attack timestamps. Include a runnable example, API documentation,
 reproducible fixtures and a validation report for native Python and Pyodide.
@@ -155,7 +155,7 @@ and return NaN for shares, centroid and flatness. Spectral change is zero
 unless both frames are active. First-frame differences are zero. Preserve
 level rise from silence. Report edge frames separately in accuracy tests.
 
-Mono uses magnitude weighting for centroid and flux. Texture uses power.
+Mono uses magnitude weighting for centroid and flux. Omnia uses power.
 Share the clock and resampler, and consider sharing window or FFT code only
 after regression tests demonstrate unchanged Mono results.
 
@@ -231,7 +231,7 @@ establish real-world accuracy. Keep private audio out of the distribution.
 
 ### 3. Verify streaming and compatibility
 
-[512 + 1024 streaming experiment](texture-stream.md) reports development
+[512 + 1024 streaming experiment](omnia-stream.md) reports development
 measurements against a single 1024-sample window on the same clock.
 
 - Feed identical PCM in one block, one sample at a time, random partitions

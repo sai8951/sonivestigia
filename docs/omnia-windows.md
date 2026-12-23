@@ -1,6 +1,6 @@
-# Texture window experiment · 0.2.0 development
+# Omnia window experiment · 0.2.0 development
 
-[← Research plan](texture.md#window-length-comparison) · [README](../README.md#documentation)
+[← Research plan](omnia.md#window-length-comparison) · [README](../README.md#documentation)
 
 **Keep 1,024 samples for the spectral reference. Evaluate a separate
 512-sample attack path next.** The reference met the pooled 12 ms timing

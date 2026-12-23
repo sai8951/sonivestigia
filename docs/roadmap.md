@@ -3,7 +3,7 @@
 [← Back to README · Documentation](https://github.com/sai8951/sonivestigia/blob/main/README.md#documentation)
 
 [Sonivestigia Mono 0.1.0](https://github.com/sai8951/sonivestigia/blob/main/docs/0.1.0.md) covers Phase 1.
-Texture is in development. Poly is planned.
+Omnia is in development. Poly is planned.
 
 ## Phase 1 — Single-F0 Tracking
 
@@ -26,14 +26,14 @@ Extraction and refinement of the existing acoustic analysis engine developed for
 
 ## Phase 2 — Non-F0-Based Feature Tracking
 
-**Sonivestigia Texture**
+**Sonivestigia Omnia**
 
-[Public API and examples](texture-api.md) · [Implementation checks](texture-validation.md)
+[Public API and examples](omnia-api.md) · [Implementation checks](omnia-validation.md)
 
-Texture tracks the combined acoustic structure of any number of sources.
+Omnia tracks the combined acoustic structure of any number of sources.
 It shares Core with Mono and defines its own measurements and attacks.
 
-The [0.2.0 research plan](texture.md) defines the first milestone for
+The [0.2.0 research plan](omnia.md) defines the first milestone for
 band energy, spectral change and attack detection. Event segmentation
 and environmental sound analysis remain later Phase 2 work.
 

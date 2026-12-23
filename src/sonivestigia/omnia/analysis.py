@@ -240,7 +240,7 @@ class Stream:
 
 def analyze(samples, sample_rate: int = SAMPLE_RATE, *,
             outputs: Iterable[str] | str | None = None) -> Frames:
-    """Collect Texture measurements for a nonempty recording."""
+    """Collect Omnia measurements for a nonempty recording."""
     names = _selection(outputs)
     batches = []
     stream = Stream(sample_rate, on_frames=batches.append, outputs=names)

@@ -6,7 +6,7 @@
 
 `sonivestigia.core` provides the shared frame clock and resampler.
 `sonivestigia.mono` tracks a single dominant voice, pitch and vocal events.
-[Texture](texture-api.md) measures acoustic changes in any mixture.
+[Omnia](omnia-api.md) measures acoustic changes in any mixture.
 The rest of this guide covers Mono.
 
 ### Three levels on one timeline

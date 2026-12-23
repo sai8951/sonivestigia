@@ -42,7 +42,7 @@ updated the sample WebP only.
    Keep raw measurements separate from application masks. Verify event boundaries,
    continuous-voice memory and stopping latency before exposing online events.
 5. Check wheel installation, load time and size, API documentation and provenance
-   before MIT publication. Defer Texture and Poly APIs until they have consumers.
+   before MIT publication. Defer Omnia and Poly APIs until they have consumers.
 6. During Vox Picta integration pin Sonivestigia, test repeat paintings within
    that version and measure real smartphone capture through final rendering.
 

@@ -1,13 +1,13 @@
-# Streaming Texture on a shared frame clock
+# Streaming Omnia on a shared frame clock
 
-[← Research plan](texture.md#3-verify-streaming-and-compatibility) ·
-[Window comparison](texture-windows.md) · [README](../README.md#documentation)
+[← Research plan](omnia.md#3-verify-streaming-and-compatibility) ·
+[Window comparison](omnia-windows.md) · [README](../README.md#documentation)
 
 **Development decision.** Keep the 512-sample attack path and the
 1,024-sample spectral path as the leading candidate for 0.2.0.
 A short-window level rise can be confirmed when the corresponding long
 spectrum becomes available. At small block sizes this saves one hop of
-waiting for a joint callback. The [benchmark](../benchmarks/texture_stream.py)
+waiting for a joint callback. The [benchmark](../benchmarks/omnia_stream.py)
 is a prototype. No public API or detector parameters are frozen.
 
 ## Alignment and availability
@@ -143,7 +143,7 @@ not cover an hour of browser scheduling or thermal behavior.
 No changes to package source or tests relative to v0.1.0. All 91 existing
 native tests passed. The existing accuracy benchmark passed under both
 runtimes, including Mono tone, whisper, silence, event and contour checks.
-The new path runs only in benchmarks. Concurrent Mono plus Texture load,
+The new path runs only in benchmarks. Concurrent Mono plus Omnia load,
 live microphone delivery and listening evaluation remain open.
 
 ## Reproduce
@@ -155,9 +155,9 @@ local ignored files. Run without Python optimization so assertions execute.
 ```sh
 export PYTHONPATH=src
 mkdir -p results
-python benchmarks/texture_stream.py verify > results/ts-native
-node benchmarks/wasm.mjs sonivestigia texture_stream verify > results/ts-wasm
-python benchmarks/texture_stream.py compare results/ts-native results/ts-wasm
+python benchmarks/omnia_stream.py verify > results/ts-native
+node benchmarks/wasm.mjs sonivestigia omnia_stream verify > results/ts-wasm
+python benchmarks/omnia_stream.py compare results/ts-native results/ts-wasm
 python -m pytest -q
 python benchmarks/accuracy.py sonivestigia
 node benchmarks/wasm.mjs sonivestigia accuracy
@@ -168,6 +168,6 @@ input rate. Repeat for single and dual. Use 2048 60 22050 once and
 2048 10 22050, 256 1 22050 and 480 1 48000 three times each.
 
 ```sh
-python benchmarks/texture_stream.py dual 2048 60 22050
-node benchmarks/wasm.mjs sonivestigia texture_stream dual 2048 60 22050
+python benchmarks/omnia_stream.py dual 2048 60 22050
+node benchmarks/wasm.mjs sonivestigia omnia_stream dual 2048 60 22050
 ```

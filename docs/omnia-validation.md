@@ -1,6 +1,6 @@
-# Texture implementation checks for 0.2.0
+# Omnia implementation checks for 0.2.0
 
-[← Texture API](texture-api.md) · [Research plan](texture.md) · [README](../README.md#documentation)
+[← Omnia API](omnia-api.md) · [Research plan](omnia.md) · [README](../README.md#documentation)
 
 The implementation reproduces the 512-sample detector and 1,024-sample
 descriptors on the development inputs. Keep this pair for the next
@@ -19,7 +19,7 @@ Mono. No rendering or source classification is involved.
 
 ## Acoustic and numerical validation
 
-The [development grid](texture-windows.md) contains 780 clips across
+The [development grid](omnia-windows.md) contains 780 clips across
 22,050, 44,100 and 48,000 Hz, with seeds 0–19. Compare the public batch
 result for every clip against an independent window calculation using
 FFT power for both lengths and the original batch peak picker. Native
@@ -39,7 +39,7 @@ The result demonstrates reproduction of a tuned synthetic experiment.
 Real sounds can change at nearly constant level. For those transitions
 inspect spectral change or band shares even when the detector is quiet.
 
-The [streaming protocol](texture-stream.md#numerical-checks) ran on
+The [streaming protocol](omnia-stream.md#numerical-checks) ran on
 13 additional boundary and development fixtures with eight partitions
 per runtime (104 public streams each). Batch and streaming arrays agreed
 exactly within each runtime, including peak indices and silence masks.
@@ -52,7 +52,7 @@ frame i to 256i / 22050 seconds.
 
 Apple M4 Pro, native Python 3.13.18 / NumPy 2.5.5 and Node 24.24.0
 with Pyodide 0.28.3 / Python 3.13.2 / NumPy 2.2.5. Measurements use
-the [same replay procedure](texture-stream.md#performance-protocol)
+the [same replay procedure](omnia-stream.md#performance-protocol)
 with all public outputs enabled. Each cell compares one warmed run per
 mode. Small differences can reflect machine load. The single and dual
 references are the benchmark prototypes. The public path includes
@@ -85,12 +85,12 @@ not measure prolonged live capture or a client that stores every batch.
 
 ## Tests and compatibility
 
-Thirty Texture tests cover power conservation, known frequencies, noise,
+Thirty Omnia tests cover power conservation, known frequencies, noise,
 silence, gain, timing, selection, branch skipping, input errors, stream
 lifetime and development regressions. Separately, 91 existing tests and
 the Mono accuracy checks on native Python and Pyodide passed. Mono and
 Core sources match v0.1.0. Those checks establish backward compatibility
-on the tested inputs only. Texture quality is evaluated above.
+on the tested inputs only. Omnia quality is evaluated above.
 
 ## Reproduction
 
@@ -102,11 +102,11 @@ protocol. Verification files contain the numerical arrays for comparison.
 export PYTHONPATH=src
 mkdir -p results
 python -m pytest -q
-python examples/texture.py
-python benchmarks/texture_stream.py development
-python benchmarks/texture_stream.py public verify > results/texture-native
-node benchmarks/wasm.mjs sonivestigia texture_stream public verify > results/texture-wasm
-python benchmarks/texture_stream.py compare results/texture-native results/texture-wasm
+python examples/omnia.py
+python benchmarks/omnia_stream.py development
+python benchmarks/omnia_stream.py public verify > results/omnia-native
+node benchmarks/wasm.mjs sonivestigia omnia_stream public verify > results/omnia-wasm
+python benchmarks/omnia_stream.py compare results/omnia-native results/omnia-wasm
 python benchmarks/accuracy.py sonivestigia
 node benchmarks/wasm.mjs sonivestigia accuracy
 ```
@@ -115,6 +115,6 @@ For each mode (public, dual, single), run both commands below with
 2048 60 22050, 256 1 22050 and 480 1 48000 (block, minutes, input Hz).
 
 ```sh
-python benchmarks/texture_stream.py public 2048 60 22050
-node benchmarks/wasm.mjs sonivestigia texture_stream public 2048 60 22050
+python benchmarks/omnia_stream.py public 2048 60 22050
+node benchmarks/wasm.mjs sonivestigia omnia_stream public 2048 60 22050
 ```
