@@ -2,6 +2,10 @@
 
 [← README](../README.md#documentation) · [Runnable example](../examples/omnia.py) · [Development results](omnia-validation.md)
 
+[Core](api.md#input-and-clock) supplies the clock and resampler.
+[Mono](api.md#public-names-in-sonivestigiamono) follows a single dominant
+voice, its pitch, vibrato and vocal events.
+
 Use `sonivestigia.omnia` to follow the acoustic texture of any sound,
 including overlapping sources, noise, speech and music. It measures the
 combined signal in one channel. Mix channels upstream. An attack marks
@@ -9,14 +13,47 @@ a sudden level rise in the mixture. It has no source identity, duration
 or vocal interpretation. A gradual change can be visible in the spectrum
 without triggering an attack.
 
-Use [Mono](api.md) for a single dominant voice, its pitch, vocal techniques
-such as vibrato and vocal events. The modules share Core's clock and
-resampler. They have independent measurement definitions. In particular,
 Omnia weights the centroid by power and measures spectral change as
-half the L1 distance between normalized power spectra.
+half the L1 distance between normalized power spectra. Mono uses magnitude
+weighting for its centroid and flux.
 
 This API is under development for 0.2.0. Run `python -m pip install -e .`
 from this checkout to try it. The published 0.1.0 package predates Omnia.
+
+## What you control
+
+Supply a fixed input rate in Hz and select outputs. For streaming, supply
+a callback and choose how many samples to push at once. Block size affects
+delivery timing. Frame spacing, band edges, windows, power floor, scoring
+history, detection threshold and peak suppression are fixed. There is no
+sensitivity, frequency-range or source-selection argument.
+
+The caller decodes files, selects channels or mixes them to one signal,
+and handles calibration and any optional filtering. Omnia resamples that
+signal, measures it and timestamps the results. The application decides
+how to group peaks, use background patterns or display measurements.
+The library leaves source separation and denoising to external tools.
+
+## Interpret attacks
+
+- A small sound in a quiet passage can produce a large relative rise.
+  A loud sustained sound can produce no attacks. Level depends on input
+  gain. Score is neither a probability nor a measure of perceived loudness.
+- The short window spans about 23 ms. At 20 Hz one cycle lasts 50 ms.
+  Even at constant amplitude, different parts of the cycle can yield
+  different measured power. Beats and mixtures can produce similar rises.
+- The first qualifying peak wins. A stronger peak three hops later
+  (about 35 ms) is suppressed. Accepted peaks are at least five hops
+  (about 58 ms) apart. Inspect score and level for additional context.
+- The first frame has zero rise. Startup uses the available history.
+  Leading silence, decoder behavior and padding can affect early frames.
+  Avoid discarding a fixed initial interval without checking the input.
+- Frame centers can precede a physical onset. Delivery requires right
+  context. An attack has no offset partner. Track level and band power
+  to inspect fading or stopping, including changes beneath other sounds.
+
+See [low-frequency controls](omnia-low-frequency.md) and
+[periodic mixtures](omnia-periodic.md) for examples and limits.
 
 ## Analyze a recording
 

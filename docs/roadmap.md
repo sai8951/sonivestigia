@@ -2,12 +2,12 @@
 
 [← Back to README · Documentation](https://github.com/sai8951/sonivestigia/blob/main/README.md#documentation)
 
-[Sonivestigia Mono 0.1.0](https://github.com/sai8951/sonivestigia/blob/main/docs/0.1.0.md) covers Phase 1.
+[Core and Mono 0.1.0](https://github.com/sai8951/sonivestigia/blob/main/docs/0.1.0.md) covers Phase 1.
 Omnia is in development. Poly is planned.
 
 ## Phase 1 — Single-F0 Tracking
 
-**Sonivestigia Mono**
+**Sonivestigia Core and Mono**
 
 Extraction and refinement of the existing acoustic analysis engine developed for Vox Picta.
 
@@ -27,6 +27,8 @@ Extraction and refinement of the existing acoustic analysis engine developed for
 ## Phase 2 — Non-F0-Based Feature Tracking
 
 **Sonivestigia Omnia**
+
+[0.2.0 release checklist and upgrade review](release-0.2.0.md)
 
 [Proposed 0.2.0 functional scope](omnia-scope.md) · [Future descriptor research](omnia-descriptors.md)
 
