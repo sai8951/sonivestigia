@@ -1,6 +1,7 @@
 """Rehearse the fixed Omnia protocol on development inputs only."""
 import argparse
 from collections import Counter
+from enum import Enum
 import hashlib
 import json
 import math
@@ -23,6 +24,11 @@ CONTROLS = ('tone', 'ramp', 'noise', 'filter')
 CLOCK = math.lcm(*RATES)
 
 
+class Split(Enum):
+    DEVELOPMENT = range(20)
+    INDEPENDENT = range(100, 120)
+
+
 def digest(data):
     return hashlib.sha256(data).hexdigest()
 
@@ -33,10 +39,10 @@ def save(path, value):
     return digest(data)
 
 
-def validate(rows):
+def validate(rows, *, split=Split.DEVELOPMENT):
     conditions = [(f, b) for f in FAMILIES for b in BEDS]
     conditions.extend((c, 'negative') for c in CONTROLS)
-    expected = Counter((seed, r, f, b) for seed in range(20)
+    expected = Counter((seed, r, f, b) for seed in split.value
                        for r in RATES for f, b in conditions)
     if Counter(tuple(row['key']) for row in rows) != expected:
         raise ValueError('missing, unexpected or repeated condition')
@@ -64,10 +70,11 @@ def validate(rows):
 
 
 def generate(spool):
+    split = Split.DEVELOPMENT
     rows = []
     generator = digest(Path(windows.__file__).read_bytes())
     for rate in RATES:
-        for seed in range(20):
+        for seed in split.value:
             for family, bed, raw, starts in windows.fixtures(rate, seed, sample_indices=True):
                 pcm = raw.astype('<f4')
                 if not np.isfinite(pcm).all():
@@ -76,7 +83,7 @@ def generate(spool):
                                  samples=len(pcm), dtype='<f4', sha256=digest(pcm),
                                  starts=starts.tolist(), generator=generator))
                 spool.write(pcm)
-    validate(rows)
+    validate(rows, split=split)
     spool.seek(0)
     return rows
 
@@ -130,13 +137,13 @@ def gates(pos, families, neg):
     return dict(status='pass' if all(checks.values()) else 'fail', checks=checks)
 
 
-def verify_records(rows, manifest_path, manifest_digest):
+def verify_records(rows, manifest_path, manifest_digest, *, split=Split.DEVELOPMENT):
     data = manifest_path.read_bytes()
     if digest(data) != manifest_digest:
         raise ValueError('manifest changed after generation')
     manifest = json.loads(data)
-    validate(manifest)
-    validate(rows)
+    validate(manifest, split=split)
+    validate(rows, split=split)
     frame_count = math.ceil(10 * 22050 / 256)
     for row, source in zip(rows, manifest, strict=True):
         if any(row[name] != value for name, value in source.items()):
@@ -153,8 +160,8 @@ def verify_records(rows, manifest_path, manifest_digest):
                 raise ValueError(f"inconsistent {field} for {source['key']}")
 
 
-def report(rows, manifest_path, manifest_digest):
-    verify_records(rows, manifest_path, manifest_digest)
+def report(rows, manifest_path, manifest_digest, *, split=Split.DEVELOPMENT):
+    verify_records(rows, manifest_path, manifest_digest, split=split)
 
     def group(index, name):
         return summary([row for row in rows if row['key'][index] == name])
@@ -165,7 +172,7 @@ def report(rows, manifest_path, manifest_digest):
     cells = [dict(condition=key, **summary([row for row in rows
                                            if tuple(row['key'][1:]) == key]))
              for key in sorted({tuple(row['key'][1:]) for row in rows})]
-    return dict(split='development', positive=pos, negative=neg, families=families,
+    return dict(split=split.name.lower(), positive=pos, negative=neg, families=families,
                 controls={c: group(2, c) for c in CONTROLS}, cells=cells,
                 decision=gates(pos, families, neg))
 

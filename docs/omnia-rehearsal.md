@@ -231,3 +231,101 @@ digest, or prove that a self-consistent set of predictions came from a
 particular wheel. Candidate identity, artifact custody and the remaining
 [entry checks](release-0.2.0.md#independent-evaluation-entry-conditions)
 still require review.
+
+## Independent configuration and report rehearsal
+
+**Configuration fixed. Independent run unstarted.** The
+[blank report](omnia-report.md) contains the machine-readable settings,
+entry record, evidence fields, gate table, all condition rows and final
+review. The [protocol](omnia-evaluation.md) remains the authority for
+scoring and for a one-time authorization. The [candidate wheel and
+native environment](release-0.2.0.md#native-evaluation-candidate) remain
+unchanged. The scorer file below supersedes the original rehearsal
+runner for split validation. Matching, metrics, thresholds, generator
+and package code are unchanged.
+
+### Population and record format
+
+The two configurations must be identical except for split and seed list.
+The development run uses 0–19. The reserved range 100–119 appears only
+as configuration metadata in this rehearsal. The generation command
+still has no independent mode or arbitrary seed argument. Rendering a
+blank form does not invoke the generator. A development report cannot
+be relabeled as independent and pass the grid check.
+
+- Each manifest is a JSON array in generator order. Each object has
+  `key = [seed, input_rate_hz, family_or_control, bed]`, integer
+  `group = seed`, integer `samples = 10 × input_rate_hz`, `dtype = "<f4"`,
+  lower-case SHA-256 strings `sha256` (PCM bytes) and `generator`
+  (windows.py bytes), and `starts` (integer input sample indices).
+  The rates, positive families and bed strings are listed in the form.
+  Each control uses the literal bed string `negative`. Require 18 starts
+  on every positive and zero on every control.
+- Require every key exactly once across 20 groups. Keep all related rates,
+  backgrounds and gain variants in their group. Reject incomplete grids,
+  within-run PCM duplicates and unapproved input types. Before opening,
+  review source lineage and prior runs without touching reserved PCM.
+  After authorization, check the new manifest against the exclusion
+  inventory **before scoring**. Stop on overlap. Exclude development
+  derivatives, recordings, stress tests and tuning trials. Never drop a
+  difficult clip, replace a seed or omit a failed cell.
+- Prediction records extend each manifest row with integer `frames`,
+  `pairs` containing zero-based reference and prediction indices and
+  signed `ticks`, plus unmatched `missed` and `extra` indices. One second
+  equals 7,056,000 ticks. Preserve full precision in report.json.
+  The Markdown view rounds only after the numerical verdict.
+- Expect 27 positive cells of 20 clips and 360 starts each, plus 12
+  negative cells of 20 clips and 200 seconds each. Keep totals, individual
+  family results, all controls and reviewer fields. Report missing evidence
+  as invalid. A blank or interrupted run cannot count as a pass.
+
+### Development-only verification
+
+From the reviewed checkout with the frozen native environment, use a new
+output directory and keep generated reports outside the source tree.
+The following commands run only the development split.
+
+```sh
+set -eu
+unset PYTHONPATH
+export PYTHONNOUSERSITE=1 PYTHONHASHSEED=0
+export OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 OMP_NUM_THREADS=1
+P=dist/p0-020/env/bin/python
+D=$(mktemp -d)
+"$P" -m benchmarks.omnia_report --blank > "$D/blank.md"
+cmp docs/omnia-report.md "$D/blank.md"
+"$P" -m benchmarks.omnia_evaluate "$D/dev" > "$D/log"
+"$P" -m benchmarks.omnia_report --development "$D/dev" > "$D/preview.md"
+"$P" -I -m pytest -q -c /dev/null tests
+```
+
+The [report tool](../benchmarks/omnia_report.py) checks the protocol,
+generator and scorer file hashes, recorded runtime, manifest and prediction
+digests. It recalculates the saved metrics and decisions from the records
+before rendering. Wheel identity, the lock, authorization and external
+source lineage require separate evidence in the run record.
+
+| Development criterion | Evidence | Result |
+| --- | --- | --- |
+| Pooled F1 | 19,436 / 19,444 | 0.999589 |
+| Impulse, burst and decay recall | 3,240, 3,238 and 3,240 matches out of 3,240 each | 1.000000, 0.999383, 1.000000 |
+| Absolute timing error | 9,718 matched starts | Median 3.759779 ms, p95 9.847066 ms |
+| Control detections | 2 in 40 minutes | 0.05/min |
+
+All 780 development clips reproduced the [previous rehearsal](#integrity-retest).
+The report JSON differed only in the scorer digest. All 150 tests passed,
+including empty form reproduction without fixture generation, split
+mismatch rejection, a changed cell count and a changed predictions file.
+No independent or recording data were used in this rehearsal.
+
+| Reviewed file | SHA-256 |
+| --- | --- |
+| benchmarks/omnia_evaluate.py | `45f3a38097d1ddf2a329c7ed6558e762c8e06875c38196b8c73bec9c035c9ecc` |
+| benchmarks/omnia_report.py | `80a72c3164cc7bcbf32e8dc7c2141592c292014285412d9d4c8b970155d1afb4` |
+| docs/omnia-report.md | `0576c178b9ef1f010ca93433534de32353a6d717f93c66ab016cd12f3b6293fc` |
+| Development report.json | `a9f2a035780b0e8c5239fdd6f75292de5f4c91f0d60854fb4a84662124d673b0` |
+
+Before an independent run, complete the [remaining entry checks](release-0.2.0.md#independent-evaluation-entry-conditions).
+Record the exact authorized invocation and review the execution path
+against development fixtures. Never substitute the development preview for
+the blank independent record.

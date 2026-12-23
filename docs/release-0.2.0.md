@@ -180,8 +180,12 @@ from source with the revised README and Omnia guide.
   probes and isolated failures of each scoring criterion.
 - [x] Freeze the [candidate wheel and native environment](#native-evaluation-candidate),
   generator and development scorer. Verify the installed package.
-- [ ] Finalize the independent manifest schema, exclusions and reporting template. Review the independent configuration
-  using development fixtures only. Keep parameter search disabled.
+- [x] Fix the [independent configuration and blank report](omnia-report.md),
+  manifest schema and exclusions. [Rehearse the report](omnia-rehearsal.md#independent-configuration-and-report-rehearsal)
+  on all 780 development clips. Keep parameter search disabled.
+- [ ] Attach the reviewed source inventory and final invocation to the
+  dated run record. Validate the execution path on development fixtures.
+  The current generation command remains development-only.
 - [x] Fix the [independent evaluation protocol](omnia-evaluation.md).
   Preserve the seed-dependent frequency and phase shift. Record the
   full population, rounding, edge policy, grouping, scoring and verdicts.

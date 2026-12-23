@@ -140,3 +140,58 @@ def test_preserve_partial_records(runner, tmp_path, monkeypatch):
     assert 'simulated interruption' in (out/'error.log').read_text()
     assert json.loads((out/'partial.json').read_bytes()) == [dict(index=0)]
     assert not (out/'report.json').exists()
+
+
+def test_independent_form_is_empty_and_static(runner, monkeypatch):
+    from benchmarks import omnia_report as forms
+
+    def forbidden(*args, **kwargs):
+        pytest.fail('template rendering must not generate any PCM')
+
+    monkeypatch.setattr(runner.windows, 'fixtures', forbidden)
+    split = runner.Split.INDEPENDENT
+    blank = forms.render(split)
+    assert blank == (forms.ROOT/'docs/omnia-report.md').read_text(encoding='utf-8')
+    assert 'INDEPENDENT · UNRUN' in blank
+    assert ' | pass | ' not in blank
+    assert sum(line.startswith(('| 22050 |', '| 44100 |', '| 48000 |'))
+               for line in blank.splitlines()) == 39
+    config = forms.configuration(split)
+    dev = forms.configuration(runner.Split.DEVELOPMENT)
+    assert config.pop('seeds') == list(range(100, 120))
+    assert dev.pop('seeds') == list(range(20))
+    assert config.pop('split') != dev.pop('split')
+    assert config == dev
+
+
+def test_wrong_split_rejected(runner, grid):
+    from benchmarks import omnia_report as forms
+
+    with pytest.raises(ValueError, match='condition'):
+        runner.report(*grid, split=runner.Split.INDEPENDENT)
+    with pytest.raises(ValueError, match='wrong split'):
+        forms.render(runner.Split.INDEPENDENT, runner.report(*grid))
+
+
+def test_development_form_checks_saved_results(runner, grid):
+    from benchmarks import omnia_report as forms
+
+    rows, path, sha = grid
+    folder = path.parent
+    config = forms.configuration(runner.Split.DEVELOPMENT)
+    scores = runner.report(*grid)
+    scores.update({k: config[k] for k in ('python', 'numpy', 'platform')})
+    scores.update(manifest=sha, ticks_per_second=runner.CLOCK,
+                  runner=config['pins']['benchmarks/omnia_evaluate.py'],
+                  predictions=runner.save(folder/'predictions.json', rows))
+    runner.save(folder/'report.json', scores)
+    preview = forms.render(runner.Split.DEVELOPMENT, forms.verified_development(folder))
+    assert 'DEVELOPMENT · PASS' in preview
+    assert '19440/19440' in preview and '0 / 40 min' in preview
+    scores['cells'][0]['tp'] -= 1
+    runner.save(folder/'report.json', scores)
+    with pytest.raises(ValueError, match='inconsistent cells'):
+        forms.verified_development(folder)
+    (folder/'predictions.json').write_bytes(b'[]')
+    with pytest.raises(ValueError, match='prediction digest'):
+        forms.verified_development(folder)
