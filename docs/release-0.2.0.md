@@ -131,15 +131,15 @@ browser runtime needs the new wheel only to use the new release.
   [periodic mixture](omnia-periodic.md) failures are visible. Changes in
   power can arise from window placement on a steady waveform. Do not
   promise immunity to background sounds, onset counts or source offsets.
-- [ ] Account for the [planned exploratory review](omnia.md#2-measure-detection-and-explore-real-recordings).
-  Check permissions and coverage of at least three independent recordings
-  each of rain, friction, breath and claps, with two independent listeners,
-  agreement within ±25 ms and ambiguous cases reported separately.
-  The eight earlier exploratory recordings do not establish that coverage.
-  An occupied room is a mixture. Keep all private recordings and derivatives
-  out of Git, packages and independent evaluation. Complete the review
-  or explicitly document a scope decision before evaluating. Do not
-  silently mark it complete or treat listening notes as ground truth.
+- [x] Complete the [technical review of 25 exploratory recordings](omnia-validation.md#exploratory-review-of-25-recordings).
+  Water droplets and flowing water replace rain for this review. No
+  generalization to natural rain or perceived events is claimed.
+- [x] Record the maintainer-approved deferral allowed by the
+  [P0 protocol](omnia-evaluation.md#p0--permission-to-start).
+  The [two-listener study](omnia.md#listener-agreement-in-future-research)
+  remains unperformed. Limit accuracy claims to evaluated synthetic
+  conditions. Exclude all recordings and derivatives from tuning and
+  independent evaluation. The source audit and run approval remain open.
 
 ### Independent evaluation entry conditions
 

@@ -119,6 +119,87 @@ python benchmarks/omnia_stream.py public 2048 60 22050
 node benchmarks/wasm.mjs sonivestigia omnia_stream public 2048 60 22050
 ```
 
+## Exploratory review of 25 recordings
+
+**0.2.0 scope decision.** The technical review is complete. The project
+maintainer approved deferring the [two-listener study](omnia.md#listener-agreement-in-future-research).
+No listener agreement was measured. Omnia describes changes in the
+supplied mixture. Applications decide which changes matter. Claims about
+attack detection accuracy for this release are limited to the synthetic
+conditions actually evaluated. Independent synthetic evaluation is pending.
+
+### Coverage and change of material
+
+The original plan named rain, friction, breath and claps. For this
+exploratory review, **water droplets and flowing water** replace rain.
+Three shower takes used a floor, a water surface and a wall, providing
+continuous water sounds with varying impact and flow. The earlier water
+recording provides another example. These clips support observations
+about sustained sound and spectral variation. They do not establish
+behavior in natural rain or isolate the acoustic effect of surface type.
+
+| Group | Primary examples | Additional context | Clips |
+| --- | --- | --- | ---: |
+| First set | Water and clapping | Occupied room, tongue, utensils, paper handling, voice and a water/clap/voice mixture | 8 |
+| Second set | Three shower, three friction, four breath and two clap takes | Barefoot walking | 13 |
+| Startup comparison | Vowel already underway or delayed, on each of two devices | One take per device and condition | 4 |
+
+Counting each file once gives four water, three friction, four breath
+and three clap examples. The remaining eleven include the mixture and
+the startup comparison. The three friction examples are cloth on cloth,
+hands rubbing and paper on a desk. The earlier paper handling clip is
+supplementary. The 25 decoded arrays were distinct. Repeated speakers,
+devices and environments limit generalization. Distinct files do not
+establish independent sources or sessions.
+
+### Candidate replay
+
+Used the [installed native candidate](release-0.2.0.md#native-evaluation-candidate)
+and FFmpeg 9.1 to decode each original M4A directly to 48 kHz mono
+float32 PCM. No additional gain, trimming or priming correction was
+applied to these totals. Compared batch analysis with a fresh stream
+per recording, pushing 4,096 samples per block and calling finish.
+Alternate decodes and cropped controls below are excluded from the totals.
+
+| Group | Seconds | Frames | Selected attacks |
+| --- | ---: | ---: | ---: |
+| First set | 118.699 | 10,228 | 306 |
+| Second set | 204.032 | 17,578 | 796 |
+| Startup comparison | 30.869 | 2,660 | 63 |
+| Total | 353.600 | 30,466 | 1,165 |
+
+All nine outputs and both time arrays matched exactly on all 25 files,
+including NaN positions. This establishes agreement between processing
+paths on these inputs. The 1,165 detections have no human reference
+labels and cannot serve as a count of perceived events or false alarms.
+
+### Interpretation
+
+- **Relative rises.** A single-clap take contained 14 detections. The
+  level at the prominent clap was 0.210. Each other detection had level
+  below 0.00086. Quiet changes can qualify. An occupied room can contain
+  multiple sources even when nobody is deliberately making a sound.
+- **Breathing and friction.** Across the four breathing takes the median
+  share of power below 125 Hz at attack frames ranged from 85% to 88%.
+  The three rubbing takes yielded 68–73 detections each. Neither measure
+  identifies the source of a rise or counts breaths or hand movements.
+- **Continuous sound.** From 6 to 12 seconds the floor, water-surface
+  and wall shower takes had 4, 0 and 0 attacks. Their median spectral
+  centroids were about 5,855, 5,048 and 3,286 Hz. Sustained passages
+  can differ substantially even when attack counts coincide.
+- **Nearby peaks.** In one clap sequence the selected rise at frame 414
+  had score 5.75. The stronger peak at 417 scored 32.10 and fell within
+  the four-hop suppression interval. A timestamp can favor the first
+  qualifying rise over the strongest one.
+- **Startup.** The [first 21 clips](#first-attacks-in-21-exploratory-recordings)
+  exposed sensitivity to decoding and available history. The [four vowel
+  takes](#pcm-contract-check-and-disposition) confirmed the attack rules
+  on the decoded inputs. Keep the original time origin and early frames.
+
+All recordings, alternate decodes and derivatives remain exploratory.
+Keep media and individual traces private, outside Git, packages, tuning
+and independent evaluation. No detector threshold or release gate changed.
+
 ## First attacks in 21 exploratory recordings
 
 **The first eight clips changed with AAC decoding. In the next thirteen,
@@ -233,8 +314,7 @@ Changing the history would change which onset represents a cluster.
 
 No fixed frame should be discarded. An application that needs source
 onset timing should retain the decoded time origin and flag early peaks
-for interpretation. This study does not establish false-positive rates
-or complete the independent two-listener review.
+for interpretation. This study does not establish false-positive rates.
 
 ## Sustained vowel at recorder startup
 

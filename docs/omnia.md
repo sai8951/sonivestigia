@@ -40,8 +40,8 @@ change separately before deciding whether to combine them.
    DC) track changes within that band? Bin spacing alone does not measure
    resolving power. Test both energy leaking across 125 Hz and movement
    within the band that a single band total can hide.
-3. **Generalization.** The minimum twelve real recordings are exploratory.
-   Use them to find failure cases. Claims across environments, devices or
+3. **Generalization.** The [25 recordings](omnia-validation.md#exploratory-review-of-25-recordings) are exploratory.
+   Claims across environments, devices or
    source populations require a larger independent corpus with recordings
    grouped by source and session to prevent overlap between splits.
 4. **Perception.** Acoustic texture here is an operational description of
@@ -223,13 +223,11 @@ on isolated attacks, recall ≥ 0.80 for each attack family, median absolute
 error ≤ 12 ms and ≤ 1 false positive per minute across negative controls.
 Publish the baseline alongside the selected detector, including failures.
 
-For an exploratory listening check, use at least three independently
-recorded clips each of rain, friction, breath and claps with documented
-permission. Keep recordings separate from tuning. Have two listeners mark
-clear attacks independently, report agreement within ±25 ms and inspect
-disagreements against the contours. Separate ambiguous changes from consensus
-attacks. Report observations by recording. Synthetic scores alone cannot
-establish real-world accuracy. Keep private audio out of the distribution.
+The [0.2.0 technical review](omnia-validation.md#exploratory-review-of-25-recordings)
+uses water droplets and flowing water in place of rain, alongside friction,
+breath and claps. It checks measurements and implementation behavior.
+The maintainer deferred the two-listener comparison to future research.
+All real recordings remain outside synthetic scoring and tuning.
 
 ### 3. Verify streaming and compatibility
 
@@ -269,3 +267,20 @@ Release 0.2.0 when the measurement, attack and compatibility gates pass
 and the report is reviewable. A failed detector gate calls for another
 experiment or an explicit scope revision. Keep roadmap boxes open until
 the corresponding work is verified.
+
+## Listener agreement in future research
+
+Study how often listeners agree about clear acoustic onsets and where
+their annotations coincide with Omnia. This study is outside 0.2.0.
+Before listening, define the target sounds and population. Plan at least
+three independently recorded clips per condition with documented permission.
+Include natural rain separately if making claims about rain.
+
+Have two people independently mark clear onsets on the same decoded
+timeline without seeing detector outputs or each other's notes. Record
+ambiguous passages and clips with no clear onsets. Freeze annotations
+before comparing them. Match listener marks one-to-one within ±25 ms.
+Report agreement, unmatched marks and timing differences per recording.
+Compare the detector with consensus and disputed examples separately.
+The tolerance defines matching only. Listener agreement does not determine
+which sounds applications should retain or suppress.

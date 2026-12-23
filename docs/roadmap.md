@@ -66,11 +66,13 @@ including environmental recordings. Applications decide which sounds matter.
 - [x] Transient detection (relative level rises reported as attacks)
 - [x] Batch and streaming analysis with selectable outputs
 - [x] [Development validation and benchmarking](omnia-validation.md) and [evaluation rehearsal](omnia-rehearsal.md)
+- [x] [Exploratory technical review of 25 recordings](omnia-validation.md#exploratory-review-of-25-recordings)
 - [ ] [Independent evaluation](omnia-evaluation.md) and [release verification](release-0.2.0.md)
 - [ ] [Python package distribution](https://pypi.org/project/sonivestigia/)
 
 ### Later Phase 2 research
 
+- [ ] [Two-listener study of perceived onsets](omnia.md#listener-agreement-in-future-research)
 - [ ] Aperiodic and noise-like sound analysis beyond spectral flatness
 - [ ] Acoustic event segmentation with onset and offset boundaries
 - [ ] Environmental sound analysis across varied real-world recordings and listening conditions

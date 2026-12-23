@@ -69,8 +69,8 @@ perceptual judgments and application decisions for separate work.
    fluctuations. If the declared target population changes, revise the
    protocol explicitly before evaluation.
 2. Document interpretation limits for periodic power fluctuations, low-level
-   relative rises, near-peak suppression, startup and ending behavior. Complete
-   the planned exploratory recording review or explicitly revisit its scope.
+   relative rises, near-peak suppression, startup and ending behavior. See
+   the [technical review and listening deferral](omnia-validation.md#exploratory-review-of-25-recordings).
    An occupied room is a real mixture. Do not label it as silence or infer
    source identity from an attack. Keep recordings and derivatives local.
 3. Freeze the current implementation, defaults, input manifest, matching
