@@ -6,8 +6,11 @@
 is frozen at 0.2.0. The original compatibility review used
 [7e4be59](https://github.com/sai8951/sonivestigia/commit/7e4be59ece5ca952c7cfd0a99f3ab21c04251546).
 The [authorized independent evaluation](omnia-independent-result.md)
-passed on 2026-12-23. Upgrade rehearsal and the remaining P1 requirements
-and publication remain open.
+passed on 2026-12-23 and its original artifacts are
+[privately preserved](omnia-evidence.md). The [upgrade and clean-install
+rehearsal](upgrade-0.2.0.md) passed on both native pairs, and installation
+of the candidate wheel in Pyodide also passed.
+The remaining P1 requirements and publication remain open.
 
 | Priority | Next decision | Completion evidence |
 | --- | --- | --- |
@@ -75,18 +78,22 @@ browser runtime needs the new wheel only to use the new release.
   measure Omnia accuracy. No inference of bitwise equivalence across
   different NumPy versions or devices follows from these comparisons.
 
-### P1 upgrade rehearsal still required
+### P1 upgrade rehearsal
 
-- [ ] In clean environments outside the repository, install the published
-  0.1.0, save its import paths, versions and the above fixture outputs.
-  Keep Python and NumPy fixed. Upgrade in place to the reviewed 0.2.0 wheel.
-  Restart Python, check the installed version and imports, run pip check,
-  run unchanged Mono client code and compare the same results. Repeat
-  on the minimum supported pair and a current pair. Investigate any drift.
-- [ ] Also install 0.2.0 alone in a second environment. Verify public
-  imports, both examples, callback contracts and the absence of a source
-  checkout on the import path. Check the wheel inside Pyodide. The
-  existing Node source harness alone cannot establish wheel compatibility.
+- [x] [Upgrade from published 0.1.0](upgrade-0.2.0.md#native-verification)
+  in clean environments outside the checkout on Python 3.10.20 / NumPy
+  1.23.0 and Python 3.13.18 / NumPy 2.5.5. Verified the PyPI wheel digest,
+  imports, unchanged dependencies, installed candidate members, pip check,
+  unchanged Mono example, and byte-identical compatibility fixture records
+  across all 12 cases per environment. All 91 legacy tests passed on
+  each 0.1.0 baseline and all 153 current tests passed after upgrade.
+- [x] [Install 0.2.0 in separate clean environments](upgrade-0.2.0.md#omnia-after-upgrade-and-clean-installation)
+  for both native pairs. Verify public imports, both examples, callbacks,
+  wheel member identity, pip check and imports outside the source checkout.
+  All 153 current tests passed in each fresh installation. Also install the
+  [frozen wheel in Pyodide](upgrade-0.2.0.md#wheel-installation-in-pyodide)
+  and verify metadata, imports, both examples and Omnia batch/stream
+  callbacks using the installed package.
 
 ## P0 · lock what will be evaluated
 
@@ -216,6 +223,10 @@ from source with the revised README and Omnia guide.
   are complete and verified. All results including four missed starts
   are retained, with no rerun or evaluation-driven change. The split is now
   opened and its evidence is preserved.
+- [x] [Preserve the original independent evaluation evidence](omnia-evidence.md)
+  in a private compressed archive. Full restoration, member checksums and
+  all 780 original PCM slice digests verified. Keep this population and
+  derivatives excluded from further development, tuning or regression tests.
 
 ## P1 · release decision on the frozen candidate
 
@@ -250,9 +261,10 @@ covers 780 clips in 20 seed groups, with pooled F1 0.999794, family recalls
 1.000000 / 0.998765 / 1.000000 for impulse, burst and decay, pooled median
 absolute error 3.628118 ms, and zero false positives over 40 minutes of
 negative controls. All frozen inclusive gates passed. The result uses
-the fixed native candidate and protocol; the physical preflight passed
-and the remaining P1 runtime, upgrade, packaging and publication reviews
-remain required. Publication is on hold.
+the fixed native candidate and protocol; the physical preflight passed.
+The upgrade and clean-install rehearsal passed subsequently. The remaining
+P1 runtime, performance and packaging reviews remain required. Publication
+is on hold.
 
 ### Candidate and artifact checklist
 
@@ -378,5 +390,6 @@ cd "$T/sonivestigia-0.2.0"
   [independent run](omnia-independent-result.md) later recorded the approved
   configuration digest and evaluated the frozen candidate once. Compare
   final release files against this snapshot and account for documentation
-  and metadata differences. The Pyodide wheel check, supported-version
-  matrix, upgrade rehearsal and final publication checks remain separate.
+  and metadata differences. The [Pyodide wheel and native upgrade
+  rehearsals](upgrade-0.2.0.md) subsequently passed. The full final
+  supported-version matrix and publication checks remain separate.

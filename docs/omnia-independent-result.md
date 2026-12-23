@@ -11,6 +11,11 @@ machine-rendered report. The [execution procedure](omnia-run.md),
 [frozen blank report](omnia-report.md) and [source inventory](omnia-separation.md)
 are retained as pre-run evidence.
 
+The [research evidence archive](omnia-evidence.md) preserves the original
+PCM, ground truth and run artifacts. Its restoration and all content
+hashes have been verified. The archive is private and the population is
+excluded from further development and tuning.
+
 ## Fixed configuration
 
 ```json
