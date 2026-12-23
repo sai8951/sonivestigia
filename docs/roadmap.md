@@ -28,6 +28,8 @@ Extraction and refinement of the existing acoustic analysis engine developed for
 
 **Sonivestigia Omnia**
 
+[Proposed 0.2.0 functional scope](omnia-scope.md) · [Future descriptor research](omnia-descriptors.md)
+
 [Public API and examples](omnia-api.md) · [Implementation checks](omnia-validation.md)
 
 Omnia tracks the combined acoustic structure of any number of sources.

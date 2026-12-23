@@ -108,6 +108,8 @@ multi-resolution API. If no configuration passes, revisit the design.
 
 ## Release boundary
 
+[Proposed 0.2.0 functional scope](omnia-scope.md) · [Future descriptor research](omnia-descriptors.md)
+
 Ship a NumPy-only `sonivestigia.omnia` module for one-dimensional mono PCM.
 Support batch analysis and streaming with bounded history, frame callbacks
 and discrete attack timestamps. Include a runnable example, API documentation,
