@@ -2,17 +2,26 @@
 
 [← README](../README.md#documentation) · [Functional scope](omnia-scope.md) · [Omnia API](omnia-api.md)
 
-**Status — hold publication.** The [native evaluation candidate](#native-evaluation-candidate)
-is frozen at 0.2.0. The original compatibility review used
+**Status — released and verified.** Sonivestigia 0.2.0 was
+[published on PyPI](https://pypi.org/project/sonivestigia/0.2.0/)
+on 2026-12-23 following maintainer approval.
+
+The [native evaluation candidate](#native-evaluation-candidate)
+was frozen at 0.2.0. The original compatibility review used
 [7e4be59](https://github.com/sai8951/sonivestigia/commit/7e4be59ece5ca952c7cfd0a99f3ab21c04251546).
 The [authorized independent evaluation](omnia-independent-result.md)
 passed on 2026-12-23 and its original artifacts are
 [privately preserved](omnia-evidence.md). The [upgrade and clean-install
 rehearsal](upgrade-0.2.0.md) passed on both native pairs, and installation
 of the candidate wheel in Pyodide also passed.
+
 The [pre-release validation summary](validation-0.2.0.md) records the
-remaining runtime and package verification. Main merge and publication
-require explicit approval.
+runtime and package verification before publication.
+
+[Post-release verification](#post-release-verification) was completed
+on 2026-12-25. Both published distribution files matched the approved
+SHA-256 digests, and all 153 regression tests passed against the
+installed PyPI wheel.
 
 | Priority | Next decision | Completion evidence |
 | --- | --- | --- |
@@ -265,8 +274,7 @@ absolute error 3.628118 ms, and zero false positives over 40 minutes of
 negative controls. All frozen inclusive gates passed. The result uses
 the fixed native candidate and protocol; the physical preflight passed.
 The [installed-wheel runtime and performance review](validation-0.2.0.md#installed-wheel-runtime-checks)
-and upgrade and clean-install rehearsal passed subsequently. Publication
-is on hold.
+and upgrade and clean-install rehearsal passed subsequently. Publication was subsequently approved and completed on 2026-12-23.
 
 ### Candidate and artifact checklist
 
@@ -292,19 +300,138 @@ evidence is linked above. The authoritative outcome is the
 
 ### After explicit main merge approval, before publication
 
-- [ ] Confirm all six CI jobs on the exact final main SHA.
-- [ ] Run manual prepare on main. Review the exact artifact, SHA, run ID,
+- [x] Confirm all six CI jobs on the exact final main SHA.
+- [x] Run manual prepare on main. Review the exact artifact, SHA, run ID,
   two file digests and approval checksum. Confirm the evaluated package
   code and configuration match the release candidate. Document any
   documentation-only differences. Revalidate changes affecting behavior.
 
 ## P2 · authorized publication and verification
 
-- [ ] After release approval, tag the reviewed SHA as v0.2.0 and manually
-  publish the approved files via the existing tag workflow. Verify both
-  published hashes and a clean exact-version install outside the checkout.
-  Run pip check, both examples and the unchanged Mono client. Record the
-  release link and actual results. Investigate partial uploads before retrying.
+- [x] Obtain explicit release approval and merge the reviewed revision.
+- [x] Confirm the final main CI results.
+- [x] Prepare and inspect the final distribution files.
+- [x] Tag the approved revision as `v0.2.0`.
+- [x] Publish the approved files using PyPI Trusted Publishing.
+- [x] Verify both published distribution files against the approved
+  SHA-256 digests.
+- [x] Install the verified public wheel outside the source checkout
+  and confirm package metadata, dependencies and import location.
+- [x] Verify Core, Mono and Omnia behavior using the published package.
+- [x] Run all 153 regression tests against the installed public wheel.
+- [x] Record the publication and post-release verification results.
+
+### Published release
+
+- Version: `0.2.0`
+- Publication date: 2026-12-23
+- [PyPI release](https://pypi.org/project/sonivestigia/0.2.0/)
+- [Source tag v0.2.0](https://github.com/sai8951/sonivestigia/tree/v0.2.0)
+- [Approved prepare run 51319037396](https://github.com/sai8951/sonivestigia/actions/runs/51319037396)
+- Publication method: PyPI Trusted Publishing
+
+### Approved distribution artifacts
+
+| File | SHA-256 |
+| --- | --- |
+| `sonivestigia-0.2.0-py3-none-any.whl` | `5aa6bfe30236931f77bc50ca450e2d143384367265e91ffd96d00f6e825c79c8` |
+| `sonivestigia-0.2.0.tar.gz` | `51be839dc36fd29f18c911362d06ab2e985073fcafd6dc08b4f0054ca327de4b` |
+
+Approval checksum of the two-file manifest:
+
+`f23efc5a0d226156fd91287bade423945f3340fa1e8ee4b4033c9f84a4e0ff12`
+
+These are the final approved publication artifacts, not the earlier
+frozen independent evaluation candidate. All 11 Python package files
+in the final wheel were confirmed to be byte-identical to those in
+the independent evaluation wheel before publication.
+
+### Post-release verification
+
+**Result: PASS — 2026-12-25**
+
+Both distribution files were downloaded directly from PyPI without
+using the pip cache. Their SHA-256 digests matched the approved
+publication artifacts.
+
+The existing isolated Conda release-testing environment was reused.
+The previously installed Sonivestigia package was uninstalled and
+replaced with the verified public wheel using `--no-index --no-deps`.
+This was a fresh package installation, not a reconstruction of the
+entire Conda environment.
+
+#### Verification environment
+
+| Component | Version |
+| --- | --- |
+| Platform | macOS, Apple Silicon (arm64) |
+| Python | 3.12.16 |
+| NumPy | 2.5.5 |
+| pytest | 9.2.0 |
+| Sonivestigia | 0.2.0 |
+
+#### Verification results
+
+| Check | Observed result | Status |
+| --- | --- | --- |
+| Published wheel SHA-256 | Exact match | PASS |
+| Published sdist SHA-256 | Exact match | PASS |
+| Public wheel installation | Successful | PASS |
+| Package metadata | Version 0.2.0 | PASS |
+| Import location | Environment site-packages | PASS |
+| Dependency consistency | No broken requirements found | PASS |
+| Core hop duration | 11.609977 ms | PASS |
+| Mono median F0 for a 220 Hz tone | 220.00945 Hz | PASS |
+| Mono offline event | Frames 0–173 (exclusive stop) | PASS |
+| Mono streaming event | Identical to offline event | PASS |
+| Omnia spectral analysis | Peak centroid 4886 Hz | PASS |
+| Omnia first attack | 0.255 s (reference: 0.250 s) | PASS |
+| Omnia second attack | 0.755 s (reference: 0.750 s) | PASS |
+| Full regression suite | 153/153 passed in 5.59 s | PASS |
+
+The official examples and regression tests were taken from the
+SHA-256-verified public sdist. Python isolated mode and an empty
+pytest configuration were used to prevent the extracted source tree
+from overriding the installed package.
+
+#### Verification commands
+
+After downloading both distributions from PyPI and recording the
+approved digests in `SHA256SUMS`, the following commands were used:
+
+~~~sh
+shasum -a 256 -c SHA256SUMS
+
+python -m pip uninstall -y sonivestigia
+python -m pip install --no-index --no-deps \
+  ./sonivestigia-0.2.0-py3-none-any.whl
+
+python -m pip check
+python -m pip show sonivestigia
+
+tar -xzf sonivestigia-0.2.0.tar.gz
+cd sonivestigia-0.2.0
+
+python -I examples/mono.py
+python -I examples/omnia.py
+
+python -m pip install 'pytest>=7'
+python -m pip check
+python -I -m pytest -q -c /dev/null tests
+~~~
+
+The final regression test output was:
+
+~~~text
+153 passed in 5.59s
+~~~
+
+The independent evaluation dataset was not reused. This verification
+establishes distribution integrity and functional behavior of the
+published wheel, not a new independent accuracy evaluation.
+
+The temporary release-testing Conda environment
+(`sonivestigia-release-test`) was removed after successful verification.
 
 ## Separate research
 

@@ -3,8 +3,14 @@
 [← Back to README · Documentation](https://github.com/sai8951/sonivestigia/blob/main/README.md#documentation)
 
 [Core and Mono 0.1.0](https://github.com/sai8951/sonivestigia/blob/main/docs/0.1.0.md) covers Phase 1.
-Omnia's 0.2.0 scope is implemented and independently validated. Publication
-requires approval. Poly is planned.
+
+[Sonivestigia 0.2.0](https://pypi.org/project/sonivestigia/0.2.0/),
+introducing Omnia, was published on 2026-12-23 following independent
+validation and release approval. Post-release verification was
+completed on 2026-12-25.
+
+Phase 1 and the defined Phase 2 release scope are complete.
+Further Mono and Omnia research remains open. Poly is planned.
 
 ## Phase 1 — Single-F0 Tracking
 
@@ -71,7 +77,8 @@ including environmental recordings. Applications decide which sounds matter.
 - [x] [Independent synthetic evaluation](omnia-independent-result.md) and [evidence preservation](omnia-evidence.md)
 - [x] [Upgrade, clean-install and Pyodide wheel verification](upgrade-0.2.0.md)
 - [x] [Pre-merge release validation and local distribution verification](validation-0.2.0.md)
-- [ ] [Python package distribution](https://pypi.org/project/sonivestigia/0.2.0/) (pending authorized merge, final main verification and publication)
+- [x] [Python package distribution](https://pypi.org/project/sonivestigia/0.2.0/)
+- [x] [Post-release artifact integrity and functional verification](release-0.2.0.md#post-release-verification)
 
 ### Later Phase 2 research
 
@@ -96,7 +103,12 @@ Tracking multiple simultaneous fundamental frequencies within a mixed acoustic s
 
 ## Development and releases
 
-For development, install locally with `python -m pip install -e ".[test]"` and run `python -m pytest`.
+For local development, follow the
+[development environment setup](../README.md#development-environment)
+to create or update the dedicated Conda environment and run the
+regression tests.
 
-- [Validation plan](https://github.com/sai8951/sonivestigia/blob/main/docs/phase1.md) and [0.1.0 results](https://github.com/sai8951/sonivestigia/blob/main/docs/validation-0.1.0.md)
-- [Release checklist](https://github.com/sai8951/sonivestigia/blob/main/docs/release.md) and [publishing instructions](https://github.com/sai8951/sonivestigia/blob/main/docs/publishing.md)
+- [Validation plan](phase1.md) and [0.1.0 results](validation-0.1.0.md)
+- [0.1.0 release checklist](release.md)
+- [0.2.0 release checklist and verification results](release-0.2.0.md)
+- [Publishing instructions](publishing.md)
