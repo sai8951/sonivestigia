@@ -11,24 +11,77 @@ with Pyodide.
 - **Omnia** tracks energy, spectral changes and sudden rises in level
   across a whole mixture, even when several sounds overlap.
 
+## In Practice
+
+Sonivestigia originated as the acoustic analysis engine of [Vox Picta](https://github.com/sai8951/vox-picta), an experimental art and research project that transforms vocal performances into paintings.
+
+Since 24 December 2026, Vox Picta has used Sonivestigia Mono 0.2.0 in production, both natively through its Python CLI and in the browser through Pyodide.
+
+**[🎤 Try Vox Picta 🎨](https://sai8951.github.io/vox-picta/)**
+
+No installation is required to experience Sonivestigia in action.
+
 ## Installation
 
-Requires Python 3.10+ and NumPy 1.23+. NumPy is the only runtime dependency.
+Requires `Python 3.10+` and `NumPy 1.23+`.  
+NumPy is the only runtime dependency.
 
-Install the 0.2.0 package in your virtual environment when this version
-is available on PyPI.
+Sonivestigia is available on [PyPI](https://pypi.org/project/sonivestigia/).
+Install version 0.2.0 in your virtual environment.
 
 ```bash
 python -m pip install sonivestigia==0.2.0
 ```
 
 Omnia was introduced in 0.2.0. Check your installed version with
-`python -m pip show sonivestigia`. To upgrade when the version is
-available, run `python -m pip install --upgrade sonivestigia==0.2.0`.
+`python -m pip show sonivestigia`. To upgrade to 0.2.0, run
+`python -m pip install --upgrade sonivestigia==0.2.0`.
 Existing Core and Mono code works with 0.2.0 without changes. The
 [upgrade and clean-install rehearsal](https://github.com/sai8951/sonivestigia/blob/v0.2.0/docs/upgrade-0.2.0.md)
 passed on the minimum supported and current native environments and
 verified the wheel in Pyodide.
+
+### Development environment
+
+To develop Sonivestigia from source, create the dedicated
+Conda environment from the repository root.
+
+```bash
+conda env create -f environment.yml
+conda activate sonivestigia
+
+python -m pip install --no-index --no-deps --no-build-isolation -e .
+python -m pip check
+```
+
+The environment includes Python 3.13, NumPy, pytest,
+and package build and distribution tools.
+
+The editable installation allows changes to the source code
+to take effect without reinstalling the package.
+
+Run the regression tests:
+
+```bash
+python -m pytest -q
+```
+
+To update an existing development environment:
+
+```bash
+conda env update -n sonivestigia -f environment.yml
+conda activate sonivestigia
+python -m pip install --no-index --no-deps --no-build-isolation -e .
+python -m pip check
+```
+
+The development environment was successfully reconstructed
+from scratch on December 25, 2026, with Sonivestigia 0.2.0
+and all 153 regression tests passing.
+
+The Conda environment is intended for local development.
+The supported Python and NumPy versions are defined in
+`pyproject.toml` and tested separately in CI.
 
 ## Quick start
 

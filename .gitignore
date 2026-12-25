@@ -30,6 +30,7 @@ results/
 outputs/
 runs/
 artifacts/
+env_memo/
 *.log
 
 # Audio and numerical data
